@@ -155,6 +155,41 @@ class UpstreamRequestCliTests(unittest.TestCase):
         payload = json.loads(text[start:end])
         return payload["upstream_request_meta"]
 
+    def test_filled_real_template_passes_lint(self) -> None:
+        template = (REPO_ROOT / "docs/upstream_packets/_template.md").read_text(encoding="utf-8")
+        substitutions = {
+            "<TOPIC>": "Packet template fixture",
+            "YYYY-MM-DD HH:MM ±HHMM": "2026-11-13 23:45 +0300",
+            "<origin-repo>": "consumer-fixture",
+            "YYMMDD_HHMM_origin_topic": "261113_2345_consumer_fixture_packet_template",
+            "<origin-plan>": "261113_2300_packet_template_fixture",
+            "<review>": "261113_2300_packet_template_fixture",
+            "<file>": "261113_2300_packet_template_fixture__process_improvements_backlog",
+            "#...": "#problem",
+            "PI-NNN": "PI-001",
+            "<id>": "261113_2345_packet_template_fixture",
+            "**Status:** open | imported | decided | superseded | cancelled": "**Status:** open",
+            "<target-observed process/helper/prompt symptom>": "target packet template fails source lint",
+            "<shared source-side gap to evaluate in planveyor>": "visible trigger reference differs from metadata",
+            "<bounded source-side fix or triage proposal>": "align the shared packet template with strict validation",
+        }
+        for token, value in substitutions.items():
+            template = template.replace(token, value)
+        root = self._root()
+        packet_rel = "docs/upstream_packets/261113_2345_consumer_fixture_packet_template.md"
+        packet_path = self._write_file(root, packet_rel, template)
+        before = packet_path.read_bytes()
+
+        result = self._run(root, "lint", packet_rel, "--json")
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["findings"], [])
+        self.assertEqual(payload["files"], [{"file": packet_rel, "status": "ok"}])
+        self.assertEqual(packet_path.read_bytes(), before)
+        self.assertFalse((root / "docs/process_improvements").exists())
+        self.assertFalse((root / "docs/plans").exists())
+
     def test_show_parses_required_fields(self) -> None:
         root = self._root()
         packet_rel = "docs/upstream_packets/sample_request.md"

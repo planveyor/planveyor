@@ -562,6 +562,35 @@ class RolloutPacketCliTests(unittest.TestCase):
             extra_before + _structured_carrier_text(plan_rel, items, target_repo=target_repo) + extra_after,
         )
 
+    def test_create_dry_run_real_template_fills_related_source_docs(self) -> None:
+        template = (REPO_ROOT / "docs/rollout_packets/_template.md").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory(prefix="rollout_packet_cli_") as tmpdir:
+            root = Path(tmpdir)
+            self._write_file(root, "docs/rollout_packets/_template.md", template)
+            self._write_file(root, "docs/plans/source.md", "# Source\n")
+
+            result = self._run(
+                root, "create", "consumer-fixture", "packet_template_drift",
+                "--source-plan", "docs/plans/source.md", "--dry-run",
+            )
+
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            filled_line = "- Related source docs/code drafts: `N/A`"
+            self.assertEqual(
+                result.stdout.splitlines().count(filled_line), 1,
+                f"expected one {filled_line!r}\n{result.stdout}",
+            )
+            self.assertNotIn("Related source documentation/code drafts", result.stdout)
+            self.assertNotIn("`docs/code_drafts/...` / `docs/reviews/...` / `N/A`", result.stdout)
+            output_paths = [
+                line[len("Packet path: "):]
+                for line in result.stdout.splitlines() if line.startswith("Packet path: ")
+            ]
+            self.assertEqual(len(output_paths), 1, result.stdout)
+            output_path = Path(output_paths[0])
+            self.assertFalse(output_path.is_absolute())
+            self.assertFalse((root / output_path).exists(), "dry-run must not write the output packet")
+
     def test_lint_valid_packet_json_and_no_write(self) -> None:
         with tempfile.TemporaryDirectory(prefix="rollout_packet_cli_") as tmpdir:
             root = Path(tmpdir)

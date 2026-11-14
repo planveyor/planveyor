@@ -982,6 +982,35 @@ class SiblingContractDocsTest(unittest.TestCase):
                         self.test_delivered_docs_reference_only_delivered_or_explicit_engine_paths()
                     self.assertIn(reference.rstrip("/"), str(rejected.exception))
 
+        label = "- Related source docs/code drafts:"
+        missing_cases = (
+            ("standalone_bare", "See docs/code", "docs/code", "docs/code"),
+            ("standalone_backticked", "See `docs/code`", "docs/code", "docs/code"),
+            ("label_rhs_bare", f"{label} docs/code", "docs/code", "docs/code"),
+            ("label_rhs_backticked", f"{label} `docs/code`", "docs/code", "docs/code"),
+            ("label_rhs_md", f"{label} `docs/f58-missing.md`", "docs/f58-missing.md", "docs/f58-missing.md"),
+            (
+                "label_rhs_extensionless", f"{label} `docs/f58-missing-extensionless`",
+                "docs/f58-missing-extensionless", "docs/f58-missing-extensionless",
+            ),
+            (
+                "label_rhs_link", f"{label} [missing](../f58-missing.md)",
+                "docs/f58-missing.md", "link ../f58-missing.md",
+            ),
+            ("near_miss_label", "- Related source docs/code draft: `N/A`", "docs/code", "docs/code"),
+            (
+                "following_line", f"{label} `N/A`\nSee docs/f58-missing.md",
+                "docs/f58-missing.md", "docs/f58-missing.md",
+            ),
+        )
+        for case, text, reference, diagnostic in missing_cases:
+            with self.subTest(case=case):
+                self.assertFalse(self._doc_reference_available(reference, self._delivered_paths()), reference)
+                with mock.patch.object(self, "_delivered_markdown", return_value=[("docs/roles/architect.md", text)]):
+                    with self.assertRaises(AssertionError) as rejected:
+                        self.test_delivered_docs_reference_only_delivered_or_explicit_engine_paths()
+                    self.assertIn(diagnostic, str(rejected.exception))
+
     def test_delivery_guard_keeps_delivered_patterns_optional_canon_and_engine_paths(self) -> None:
         text = "\n".join((
             "`docs/adr/` `docs/adr/*` `docs/plans/YYMMDD_HHMM_plan.md`",
@@ -992,11 +1021,29 @@ class SiblingContractDocsTest(unittest.TestCase):
         ))
         with mock.patch.object(self, "_delivered_markdown", return_value=[("docs/roles/architect.md", text)]):
             self.test_delivered_docs_reference_only_delivered_or_explicit_engine_paths()
+        for text in (
+            "- Related source docs/code drafts: `N/A`",
+            "- Related source docs/code drafts: `docs/plans/_template.md` [plan](../plans/_template.md)",
+        ):
+            with self.subTest(text=text):
+                with mock.patch.object(self, "_delivered_markdown", return_value=[("docs/roles/architect.md", text)]):
+                    self.test_delivered_docs_reference_only_delivered_or_explicit_engine_paths()
+        for reference in ("docs/extensionless", "docs/code"):
+            text = f"See {reference} `{reference}`"
+            if reference == "docs/code":
+                text += f"\n- Related source docs/code drafts: {reference} `{reference}`"
+            with self.subTest(delivered_reference=reference):
+                with mock.patch.object(self, "_delivered_paths", return_value={reference}), mock.patch.object(
+                    self, "_delivered_markdown", return_value=[("docs/roles/architect.md", text)],
+                ):
+                    self.test_delivered_docs_reference_only_delivered_or_explicit_engine_paths()
         self.assertTrue(self._doc_reference_available("docs/extensionless", {"docs/extensionless"}))
 
     def test_delivered_docs_reference_only_delivered_or_explicit_engine_paths(self) -> None:
         delivered = self._delivered_paths()
         delivered_directories = {parent.as_posix() for path in delivered for parent in Path(path).parents}
+        label_prefix = "- Related source docs/code drafts:"
+        label_start = label_prefix.index("docs/code")
         offenders = []
         for relative, text in self._delivered_markdown():
             section: list[str] = []
@@ -1013,7 +1060,10 @@ class SiblingContractDocsTest(unittest.TestCase):
                     resolved = posixpath.normpath(posixpath.join(posixpath.dirname(relative), target))
                     if resolved not in delivered and resolved not in delivered_directories:
                         offenders.append(f"{relative}:{line_no}: link {target}")
+                label_span = (label_start, label_start + len("docs/code")) if line.startswith(label_prefix) else None
                 for match in DOC_PATH_MENTION_RE.finditer(line):
+                    if match.span() == label_span:
+                        continue
                     mention = match.group(0)
                     if self._doc_reference_available(mention, delivered):
                         continue

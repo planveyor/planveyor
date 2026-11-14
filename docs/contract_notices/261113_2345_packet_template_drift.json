@@ -1,0 +1,16 @@
+{
+  "summary": "Шаблоны rollout и upstream согласованы с существующими генератором и строгой проверкой.",
+  "contract_changes": [
+    "В docs/rollout_packets/_template.md и его Copier-копии метка Related source documentation/code drafts исправлена на Related source docs/code drafts, которую заполняет генератор.",
+    "В docs/upstream_packets/_template.md и его Copier-копии Trigger ref содержит одно значение, совпадающее с JSON trigger_ref; допустимые виды ссылки вынесены в отдельный абзац."
+  ],
+  "engine_changes": [],
+  "sibling_actions": [
+    "Принять обе обновлённые пары шаблонов обычным planveyor sibling upgrade в отдельном локальном плане адаптации."
+  ],
+  "checks": [
+    "Проверить create --dry-run по принятому rollout-шаблону: строка - Related source docs/code drafts: `N/A` заполнена, прежняя подсказка отсутствует.",
+    "Проверить lint запроса из принятого upstream-шаблона: единственное значение Trigger ref совпадает с upstream_request_meta.trigger_ref; варианты ссылки находятся вне этой строки.",
+    "Сверить байты docs/rollout_packets/_template.md и docs/upstream_packets/_template.md с соответствующими Copier-шаблонами выбранной версии Planveyor."
+  ]
+}

@@ -1,0 +1,262 @@
+{
+  "run_id": "reviewer_code_risk:20261113T233606Z",
+  "lane_id": "reviewer_code_risk",
+  "runner_id": "codex",
+  "session_key": "unknown",
+  "sid": "unknown",
+  "profile": "unknown",
+  "model": "gpt-6.1-sol",
+  "reasoning_effort": "ultra",
+  "prompt_file": "docs/tools/prompts/reviewer_status_driven.md",
+  "target_ref": "BUNDLE=current",
+  "coverage_domains": [
+    "correctness",
+    "tests quality",
+    "security/privacy",
+    "integrations",
+    "failure semantics"
+  ],
+  "findings": [],
+  "lane_status": "no_findings",
+  "no_findings_reason": "В actual восьми-target current diff не найдено risk-дефектов. Real-template positive tests различают старые и текущие bytes; exact-label span exception сохраняет проверку RHS refs, Markdown links, следующих строк и generic availability для delivered extensionless paths.",
+  "limits": [
+    "Fresh proof: primary 2 PASS, contextual 14 PASS, отдельный scanner block 3 PASS; replay OLD=2 semantic FAIL/CURRENT=2 PASS, без errors/skips. Scanner test-only RED проверен по существующему q1-scanner-test-only-red.log; исходный classifier заново не подменялся.",
+    "Fast/full composition — discovery/inventory, не execution полной suite. Hosted CI, реальный source import/ACK, публикация и sibling adoption не проверялись.",
+    "Native role contract задаёт gpt-6.1-sol/ultra. Current env/helper не подтверждает session_key/SID/profile: unknown; canonical task name не используется как SID или источник effort."
+  ],
+  "source_refs": [
+    "docs/rollout_packets/_template.md:11",
+    "docs/upstream_packets/_template.md:11",
+    "copier_template/docs/rollout_packets/_template.md:11",
+    "copier_template/docs/upstream_packets/_template.md:11",
+    "scripts/test_rollout_packet.py:565",
+    "scripts/test_upstream_request.py:158",
+    "scripts/test_sibling_contract_docs.py:1043",
+    "scripts/rollout_packet.py:245",
+    "scripts/upstream_request.py:280",
+    "docs/contract_notices/261113_2345_packet_template_drift.json"
+  ],
+  "written_at": "2026-11-13T23:36:06Z",
+  "current": true,
+  "evidence": {
+    "primary": {
+      "command_ref": "docs/plans/261113_2345_packet_template_drift.md::Commands::Fresh primary sequence",
+      "exit_code": 0,
+      "tests_run": 2,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "contextual": {
+      "command_ref": "docs/plans/261113_2345_packet_template_drift.md::Commands::Fresh final contextual lane",
+      "exit_code": 0,
+      "tests_run": 14,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "groups": [
+        2,
+        1,
+        8,
+        1,
+        2
+      ]
+    },
+    "scanner": {
+      "command": "\"$PYBIN\" -B scripts/test_sibling_contract_docs.py SiblingContractDocsTest.test_delivery_guard_keeps_delivered_patterns_optional_canon_and_engine_paths SiblingContractDocsTest.test_delivery_guard_rejects_absent_directory_glob_and_extensionless_paths SiblingContractDocsTest.test_delivered_docs_reference_only_delivered_or_explicit_engine_paths -v",
+      "exit_code": 0,
+      "tests_run": 3,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "negative_protection": "Проверены actual top-level absent standalone/RHS docs/code, missing .md/extensionless/Markdown-link, near-miss и следующая строка; delivered docs/code и extensionless positive разрешены."
+    },
+    "replay": {
+      "command_ref": "docs/code_drafts/261113_2345_packet_template_drift__code_draft.md::Old/current replay",
+      "baseline": "433f7a1084cfd58b949dcd16bfb1764637575f67",
+      "exit_code": 0,
+      "old": {
+        "tests_run": 2,
+        "failures": 2,
+        "errors": 0,
+        "skips": 0,
+        "reasons": [
+          "expected one '- Related source docs/code drafts: `N/A`'",
+          "context link Trigger ref disagrees with upstream_request_meta.trigger_ref"
+        ]
+      },
+      "current": {
+        "tests_run": 2,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0
+      },
+      "boundary": "Только template REPO_ROOT patched; production SCRIPT остаётся current. Source restore/stash/reset не выполнялись."
+    },
+    "scanner_red_history": {
+      "source_ref": ".tmp/f58-packet-template-proof/q1-scanner-test-only-red.log",
+      "retention": "transient local sanity only",
+      "tests_run": 3,
+      "failures": 3,
+      "errors": 0,
+      "skips": 0,
+      "boundary": "Открыт existing Coder log: 2 label-positive subtest failures и live-corpus failure по docs/code; negative method PASS. Это historical execution, не новый Reviewer RED run."
+    },
+    "composition": {
+      "commands": [
+        "\"$PYBIN\" -B scripts/run_test_shard.py --check --ci-profile fast",
+        "\"$PYBIN\" -B scripts/run_test_shard.py --check --ci-profile full"
+      ],
+      "exit_codes": [
+        0,
+        0
+      ],
+      "canonical_tests": 3543,
+      "s03": 366,
+      "s05": 360,
+      "contracts_b": 1511,
+      "manifest_sha256": "a173806b1ab4d83391953777b3b616b4602ed9ec9408df939b0396fc65509ef4"
+    },
+    "gates": {
+      "plan_lint": "rc0 без warnings",
+      "scope_check": "rc0 scope_ok=true; review remains planned",
+      "oracle_run_id": "87962e39-5871-4780-8c05-794ddc6f4e5f",
+      "status": "Ready for Review",
+      "route_guard": false,
+      "mad": "not_applicable",
+      "derived_ref": "valid",
+      "template_basic_hygiene": "rc0",
+      "plan_draft_basic_hygiene": "rc0",
+      "tracked_diff_check": "rc0",
+      "untracked_byte_checks": "plan/draft/notice rc1 без diagnostics; clean --no-index difference",
+      "merge_markers_and_trailing_whitespace": "rg rc1; совпадений нет",
+      "mirror": "rc0; generic empty set, no_packet_required; parity/adoption этим не доказываются"
+    }
+  },
+  "target_snapshot": {
+  "bundle_sha256": "92f4929ffebcf0d87e77475d0d1bbbdb4241d8a904a5fcb190fef971bb52aa81",
+  "code_draft": "docs/code_drafts/261113_2345_packet_template_drift__code_draft.md",
+  "files": [
+    {
+      "git_mode": "100644",
+      "path": "copier_template/docs/rollout_packets/_template.md",
+      "sha256": "f562782b600a918d2d3f7c56c8ca41a8f008a231debef5a1e90611c3f5acab7b",
+      "size_bytes": 8674
+    },
+    {
+      "git_mode": "100644",
+      "path": "copier_template/docs/upstream_packets/_template.md",
+      "sha256": "a6fe7f56d355357050402112a2db25d48f4214e9f497896298c39f0f9eadd041",
+      "size_bytes": 2865
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/contract_notices/261113_2345_packet_template_drift.json",
+      "sha256": "e58fe186bed83c9b3f713c6608c790b3accc10e142bff8679a2671d16c7a4d97",
+      "size_bytes": 1678
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/rollout_packets/_template.md",
+      "sha256": "f562782b600a918d2d3f7c56c8ca41a8f008a231debef5a1e90611c3f5acab7b",
+      "size_bytes": 8674
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/upstream_packets/_template.md",
+      "sha256": "a6fe7f56d355357050402112a2db25d48f4214e9f497896298c39f0f9eadd041",
+      "size_bytes": 2865
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/test_rollout_packet.py",
+      "sha256": "0c6d9e722d6ee0864a67fe65e4dd62b7cce9b719896125b6c0df9bddc4332f1e",
+      "size_bytes": 263593
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/test_sibling_contract_docs.py",
+      "sha256": "4e8757e994b2f5551acb5eac47c80d2f69eaab5dacf3262a1951460604de4f7b",
+      "size_bytes": 64930
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/test_upstream_request.py",
+      "sha256": "0ffaaf484316b331ca771737d0b4d666bfd536fcf582afa1a4eb85ecc18ba6ff",
+      "size_bytes": 38411
+    }
+  ],
+  "hash_basis": "sha256 over canonical JSON (ensure_ascii=False, sort_keys=True, separators=(',', ':')) of hash_basis_payload; targets come from the primary code_draft_meta.targets, are normalized to repo-relative POSIX paths, sorted by path, and each file authenticates its bytes plus normalized git_mode (100755 iff the owner-execute bit is set, otherwise 100644)",
+  "hash_basis_payload": {
+    "algorithm": "sha256",
+    "files": [
+      {
+        "git_mode": "100644",
+        "path": "copier_template/docs/rollout_packets/_template.md",
+        "sha256": "f562782b600a918d2d3f7c56c8ca41a8f008a231debef5a1e90611c3f5acab7b",
+        "size_bytes": 8674
+      },
+      {
+        "git_mode": "100644",
+        "path": "copier_template/docs/upstream_packets/_template.md",
+        "sha256": "a6fe7f56d355357050402112a2db25d48f4214e9f497896298c39f0f9eadd041",
+        "size_bytes": 2865
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/contract_notices/261113_2345_packet_template_drift.json",
+        "sha256": "e58fe186bed83c9b3f713c6608c790b3accc10e142bff8679a2671d16c7a4d97",
+        "size_bytes": 1678
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/rollout_packets/_template.md",
+        "sha256": "f562782b600a918d2d3f7c56c8ca41a8f008a231debef5a1e90611c3f5acab7b",
+        "size_bytes": 8674
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/upstream_packets/_template.md",
+        "sha256": "a6fe7f56d355357050402112a2db25d48f4214e9f497896298c39f0f9eadd041",
+        "size_bytes": 2865
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/test_rollout_packet.py",
+        "sha256": "0c6d9e722d6ee0864a67fe65e4dd62b7cce9b719896125b6c0df9bddc4332f1e",
+        "size_bytes": 263593
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/test_sibling_contract_docs.py",
+        "sha256": "4e8757e994b2f5551acb5eac47c80d2f69eaab5dacf3262a1951460604de4f7b",
+        "size_bytes": 64930
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/test_upstream_request.py",
+        "sha256": "0ffaaf484316b331ca771737d0b4d666bfd536fcf582afa1a4eb85ecc18ba6ff",
+        "size_bytes": 38411
+      }
+    ],
+    "schema_version": "review_target_snapshot.hash_basis.v2"
+  },
+  "plan": "docs/plans/261113_2345_packet_template_drift.md",
+  "schema_version": "review_target_snapshot.v2",
+  "target": "BUNDLE=current bundle_sha256=92f4929ffebcf0d87e77475d0d1bbbdb4241d8a904a5fcb190fef971bb52aa81",
+  "target_paths": [
+    "copier_template/docs/rollout_packets/_template.md",
+    "copier_template/docs/upstream_packets/_template.md",
+    "docs/contract_notices/261113_2345_packet_template_drift.json",
+    "docs/rollout_packets/_template.md",
+    "docs/upstream_packets/_template.md",
+    "scripts/test_rollout_packet.py",
+    "scripts/test_sibling_contract_docs.py",
+    "scripts/test_upstream_request.py"
+  ],
+  "target_snapshot": {
+    "bundle_sha256": "92f4929ffebcf0d87e77475d0d1bbbdb4241d8a904a5fcb190fef971bb52aa81",
+    "target": "BUNDLE=current"
+  }
+}
+}
