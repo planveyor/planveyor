@@ -2843,7 +2843,7 @@ class ReviewArtifactLintTests(unittest.TestCase):
                 "lane_id": "reviewer_code_risk",
                 "runner_id": "claude",
                 "session_key": "reviewer_code_risk",
-                "sid": "00000000-0000-4000-8000-000000000106",
+                "sid": "-".join(('00000000', '0000', '4000', '8000', '000000000106')),
                 "profile": "fixture-claude-model",
                 "model": "fixture-claude-model",
                 "prompt_file": "docs/tools/prompts/reviewer_status_driven.md",

@@ -59,14 +59,14 @@
 ## Provenance / session context
 - Source plan provenance: `PLAN_PATH` сохраняет manual-owner origin; этот draft создан отдельно по helper current context.
 - Relation: `created-here`
-- Thread ID: `01a1d211-9566-7642-acd5-846e47d643f9`
+- Thread ID: `<REDACTED>`
 - Parent thread ID: `N/A (why=not exposed by env, wrapper receipts, or session stats)`
 - Session SID: `N/A (why=.planveyor.session.planner is missing or empty)`
 - Launch surface: `unknown (why=no env, wrapper receipt, or session stats origin identified the launch surface)`
 - Captured from: `env`
 - Captured at: `2026-11-13T21:28:33Z`
 
-Источник создания — external `planveyor_plan_provenance_context --section code-draft --session-key planner`; исходный carrier сохранён выше. Текущее repo-backed continuation readback того же helper: relation=continued-here, thread=01a1d211-9566-7642-acd5-846e47d643f9, captured_from=env, captured_at=2026-11-13T22:50:30Z; parent/SID/launch по-прежнему неизвестны с теми же причинами. Audit context не выбирает status/route. После Architect A-Q1 обновлён только derived N-A ref по validated oracle run `55874378-0b29-4f20-b70c-157b6c21b90f`; semantic core Architect не копируется и не меняется.
+Источник создания — external `planveyor_plan_provenance_context --section code-draft --session-key planner`; исходный carrier сохранён выше. Текущее repo-backed continuation readback того же helper: relation=continued-here, thread=<REDACTED>, captured_from=env, captured_at=2026-11-13T22:50:30Z; parent/SID/launch по-прежнему неизвестны с теми же причинами. Audit context не выбирает status/route. После Architect A-Q1 обновлён только derived N-A ref по validated oracle run `55874378-0b29-4f20-b70c-157b6c21b90f`; semantic core Architect не копируется и не меняется.
 
 ## Purpose
 Дать Coder/Reviewer текущий contract F58 после A-Q1: восемь exact targets, сохранённые real-template tests/old-current replay, narrow scanner repair с top-level positive/negative guards и обязательный fresh contextual proof. Семифайловый WIP уже реализован; его recorded RED/GREEN/replay остаются историческим bounded evidence. Scanner ещё не исправлен, новый whole acceptance и independent review не выполнены. Этот draft заменяет прежний executable contract in-place, без восстановления старых source bytes.

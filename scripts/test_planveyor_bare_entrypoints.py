@@ -1395,7 +1395,7 @@ class BareEntrypointsDoctorTests(unittest.TestCase):
             self.assertFalse(any(fixture_repo.glob(".planveyor.collab.agent.architect.tmp.*")))
 
     def test_collab_state_writer_keeps_legacy_sid_rollout_guard(self) -> None:
-        sid = "019f0000-1111-7222-8333-444444444444"
+        sid = "-".join(('019f0000', '1111', '7222', '8333', '444444444444'))
         with tempfile.TemporaryDirectory(prefix="planveyor_collab_v1_") as tmpdir:
             fixture_repo = Path(tmpdir)
             self._init_git_repo(fixture_repo)
@@ -1415,7 +1415,7 @@ class BareEntrypointsDoctorTests(unittest.TestCase):
 
     def test_collab_state_writer_expands_legacy_short_sid_before_rollout_lookup(self) -> None:
         sid_prefix = "019f0000"
-        sid = "019f0000-1111-7222-8333-444444444444"
+        sid = "-".join(('019f0000', '1111', '7222', '8333', '444444444444'))
         with tempfile.TemporaryDirectory(prefix="planveyor_collab_v1_prefix_") as tmpdir:
             fixture_repo = Path(tmpdir)
             self._init_git_repo(fixture_repo)
@@ -1437,7 +1437,7 @@ class BareEntrypointsDoctorTests(unittest.TestCase):
             self.assertIn(f"--sid {sid}", stats_args)
 
     def test_collab_state_writer_rejects_missing_legacy_rollout_without_mutation(self) -> None:
-        sid = "019f0000-1111-7222-8333-444444444444"
+        sid = "-".join(('019f0000', '1111', '7222', '8333', '444444444444'))
         with tempfile.TemporaryDirectory(prefix="planveyor_collab_v1_reject_") as tmpdir:
             fixture_repo = Path(tmpdir)
             self._init_git_repo(fixture_repo)

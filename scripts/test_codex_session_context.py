@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import importlib.util
+from dataclasses import replace
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -93,7 +95,7 @@ class CodexSessionContextTests(unittest.TestCase):
         self.assertEqual(context.launch_surface, "codex-cli")
         self.assertEqual(context.captured_from, "env")
         self.assertIn("## Plan provenance / session context", rendered)
-        self.assertIn("- Session SID: `sid-123`", rendered)
+        self.assertIn("- Session SID: `<REDACTED>`", rendered)
         self.assertIn("- Captured at: `2026-03-30T03:00:00Z`", rendered)
 
     def test_kv_uses_wrapper_receipt_when_env_is_missing(self) -> None:
@@ -137,6 +139,9 @@ class CodexSessionContextTests(unittest.TestCase):
         self.assertEqual(context.captured_from, "wrapper-session-file")
         self.assertIn("thread_id=thread-from-receipt", rendered)
         self.assertIn("launch_surface=manager-custom-pipeline", rendered)
+        markdown = MODULE.render_markdown(context, section="plan")
+        self.assertIn("- Thread ID: `<REDACTED>`", markdown)
+        self.assertIn("- Parent thread ID: `<REDACTED>`", markdown)
 
     def test_packet_section_uses_imported_from_packet_subset(self) -> None:
         args = MODULE.parse_args(
@@ -162,6 +167,169 @@ class CodexSessionContextTests(unittest.TestCase):
         self.assertIn("## Source provenance", rendered)
         self.assertNotIn("Parent thread ID", rendered)
         self.assertIn("Target import expectation", rendered)
+        self.assertIn("- Thread ID: `<REDACTED>`", rendered)
+        self.assertIn("- Session SID: `<REDACTED>`", rendered)
+
+    def test_markdown_masks_uuid_and_opaque_values_with_section_field_parity(self) -> None:
+        values = (
+            "-".join(("f" * 8, "e" * 4, "4" + "d" * 3, "8" + "c" * 3, "b" * 12)),
+            ":".join(("synthetic", "provider", "fixture", "value")),
+        )
+        values += tuple("N/A (why=receipt unavailable for " + value + " unavailable)" for value in values)
+        values += ("N/A (why=not exposed by env, wrapper receipts, or session stats) " + values[0],)
+        fields = ["Thread ID", "Parent thread ID", "Session SID"]
+        for value in values:
+            with tempfile.TemporaryDirectory() as tmpdir, mock.patch.dict(os.environ, {}, clear=True):
+                args = MODULE.parse_args([
+                    "--root", tmpdir, "--thread-id", value, "--parent-thread-id", value,
+                    "--session-sid", value, "--stats-script", str(Path(tmpdir) / "absent.py"),
+                    "--captured-at", "2026-11-15T01:00:00Z", "--captured-from", "manual-owner",
+                ])
+                context = MODULE.collect_context(args)
+                self.assertTrue(all(getattr(context, key) == value for key in ("thread_id", "parent_thread_id", "session_sid")))
+                self.assertTrue(json.loads(json.dumps(MODULE.asdict(context)))["thread_id"] == value)
+                self.assertTrue(all(f"{key}={value}" in MODULE.render_kv(context)
+                                    for key in ("thread_id", "parent_thread_id", "session_sid")))
+                if value.startswith("N/A (why="):
+                    with self.subTest(surface="cli", value_kind="marker-shaped"):
+                        common = [sys.executable, str(MODULE_PATH), "--root", tmpdir,
+                                  "--thread-id", value, "--parent-thread-id", value, "--session-sid", value,
+                                  "--stats-script", str(Path(tmpdir) / "absent.py")]
+                        machine = subprocess.run(common + ["--format", "json"], capture_output=True, text=True)
+                        self.assertEqual(machine.returncode, 0, "private machine readback must succeed")
+                        payload = json.loads(machine.stdout)
+                        self.assertTrue(all(payload[key] == value for key in ("thread_id", "parent_thread_id", "session_sid")))
+                        public = subprocess.run(common + ["--format", "markdown", "--section", "plan"],
+                                                capture_output=True, text=True)
+                        self.assertEqual(public.returncode, 0, "public writer must succeed")
+                        self.assertTrue(value not in public.stdout + public.stderr,
+                                        "marker-shaped present identity must be masked by CLI")
+                for section in ("plan", "code-draft", "packet"):
+                    with self.subTest(section=section, value_kind="uuid" if "-" in value else "opaque"):
+                        rendered = MODULE.render_markdown(context, section=section)
+                        expected = fields if section != "packet" else [fields[0], fields[2]]
+                        self.assertEqual(re.findall(r"(?m)^- (Thread ID|Parent thread ID|Session SID):", rendered), expected)
+                        self.assertTrue(value not in rendered, "tracked Markdown must mask present identity")
+                        for field in expected:
+                            self.assertIn(f"- {field}: `<REDACTED>`", rendered)
+                        self.assertIn("- Captured from: `manual-owner`", rendered)
+                        self.assertIn("- Captured at: `2026-11-15T01:00:00Z`", rendered)
+
+    def test_markdown_preserves_na_metadata_and_redacted_idempotence(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir, mock.patch.dict(os.environ, {}, clear=True):
+            context = MODULE.collect_context(MODULE.parse_args([
+                "--root", tmpdir, "--captured-at", "2026-11-15T01:00:00Z",
+            ]))
+        for section in ("plan", "code-draft", "packet"):
+            text = MODULE.render_markdown(context, section=section)
+            self.assertIn(f"- Thread ID: `{context.thread_id}`", text)
+            self.assertIn(f"- Session SID: `{context.session_sid}`", text)
+            self.assertTrue(context.thread_id.startswith("N/A (why="))
+            if section != "packet":
+                self.assertIn(f"- Parent thread ID: `{context.parent_thread_id}`", text)
+            safe = replace(context, thread_id="<REDACTED>", parent_thread_id="<REDACTED>", session_sid="<REDACTED>")
+            rendered = MODULE.render_markdown(safe, section=section)
+            self.assertEqual(rendered, MODULE.render_markdown(safe, section=section))
+            for label, value in (("Relation", context.relation), ("Launch surface", context.launch_surface),
+                                 ("Captured from", context.captured_from), ("Captured at", context.captured_at)):
+                self.assertIn(f"- {label}: `{value}`", rendered)
+        for role in ("architect", "planner", "coder", "reviewer", "manager"):
+            with tempfile.TemporaryDirectory() as tmpdir, mock.patch.dict(os.environ, {}, clear=True):
+                missing = MODULE.collect_context(MODULE.parse_args(["--root", tmpdir, "--session-key", role]))
+                reason = f"N/A (why=.planveyor.session.{role} is missing or empty)"
+                self.assertEqual(missing.session_sid, reason)
+                for section in ("plan", "code-draft", "packet"):
+                    self.assertIn(f"- Session SID: `{reason}`", MODULE.render_markdown(missing, section=section))
+
+        empty = {
+            "thread_id": "N/A (why=CODEX_THREAD_ID and wrapper receipts did not expose a live thread id)",
+            "parent_thread_id": "N/A (why=not exposed by env, wrapper receipts, or session stats)",
+            "session_sid": "N/A (why=session key was not provided and ROLE env is empty)",
+        }
+        self.assertTrue(all(getattr(context, key) == value for key, value in empty.items()),
+                        "empty-key context must preserve exact missing reasons")
+        custom_key = "_".join(("synthetic", "custom", "missing"))
+        self.assertTrue(custom_key not in ("architect", "planner", "coder", "reviewer", "manager"),
+                        "custom fixture must use a noncanonical session key")
+        for session_key in ("", custom_key):
+            with self.subTest(key_kind="custom" if session_key else "empty"):
+                with tempfile.TemporaryDirectory() as tmpdir, mock.patch.dict(os.environ, {}, clear=True):
+                    root = Path(tmpdir)
+                    stats = root / "absent_stats.py"
+                    self.assertTrue(not stats.exists() and not (root / (".planveyor.session." + session_key)).exists(),
+                                    "missing-value fixture must have no stats source or session pointer")
+                    args = ["--root", str(root), "--session-key", session_key,
+                            "--stats-script", str(stats), "--captured-at", "2026-11-15T01:00:00Z"]
+                    observed = MODULE.collect_context(MODULE.parse_args(args))
+                    identities = dict(empty)
+                    if session_key:
+                        identities["session_sid"] = "N/A (why=.planveyor.session." + session_key + " is missing or empty)"
+                    expected = {
+                        "relation": observed.relation,
+                        **identities,
+                        "launch_surface": observed.launch_surface,
+                        "captured_from": observed.captured_from,
+                        "captured_at": "2026-11-15T01:00:00Z",
+                    }
+                    self.assertTrue(MODULE.asdict(observed) == {**expected, "authority_context": None},
+                                    "private context must retain exact legacy fields and missing reasons")
+                    private_kv = dict(line.split("=", 1) for line in MODULE.render_kv(observed).splitlines())
+                    self.assertTrue(private_kv == expected, "private KV must retain exact missing reasons")
+                    common = [sys.executable, str(MODULE_PATH.resolve()), *args]
+                    for output_format in ("json", "kv"):
+                        machine = subprocess.run(common + ["--format", output_format], cwd=REPO_ROOT,
+                                                 capture_output=True, text=True)
+                        self.assertTrue(machine.returncode == 0 and not machine.stderr,
+                                        "machine missing-value readback must succeed without diagnostics")
+                        payload = (json.loads(machine.stdout) if output_format == "json" else
+                                   dict(line.split("=", 1) for line in machine.stdout.splitlines()))
+                        self.assertTrue(payload == expected,
+                                        "machine CLI must retain seven legacy fields and exact missing reasons")
+                    metadata = {
+                        "Relation": observed.relation,
+                        "Launch surface": observed.launch_surface,
+                        "Captured from": observed.captured_from,
+                        "Captured at": observed.captured_at,
+                    }
+                    for section in ("plan", "code-draft", "packet"):
+                        public = subprocess.run(common + ["--format", "markdown", "--section", section],
+                                                cwd=REPO_ROOT, capture_output=True, text=True)
+                        self.assertTrue(public.returncode == 0 and not public.stderr,
+                                        "public missing-value readback must succeed without diagnostics")
+                        fields = [("Thread ID", empty["thread_id"])]
+                        if section != "packet":
+                            fields.append(("Parent thread ID", empty["parent_thread_id"]))
+                        fields.append(("Session SID", "<REDACTED>" if session_key else empty["session_sid"]))
+                        for rendered in (MODULE.render_markdown(observed, section=section), public.stdout):
+                            actual = re.findall(r"(?m)^- (Thread ID|Parent thread ID|Session SID): `([^`\n]*)`$",
+                                                rendered)
+                            self.assertTrue(actual == fields,
+                                            "public missing fields must preserve exact values and section cardinality")
+                            actual_metadata = dict(re.findall(
+                                r"(?m)^- (Relation|Launch surface|Captured from|Captured at): `([^`\n]*)`$", rendered))
+                            self.assertTrue(actual_metadata == metadata,
+                                            "public missing-value rendering must preserve controlled metadata")
+                            if session_key:
+                                self.assertTrue(identities["session_sid"] not in rendered,
+                                                "public custom-key SID must not expose its private missing reason")
+
+    def test_markdown_masks_session_stats_parent_without_changing_machine_identity(self) -> None:
+        value = "-".join(("f" * 8, "e" * 4, "4" + "d" * 3, "8" + "c" * 3, "b" * 12))
+        parent = ":".join(("synthetic", "stats", "parent"))
+        with tempfile.TemporaryDirectory() as tmpdir, mock.patch.dict(os.environ, {}, clear=True):
+            root = Path(tmpdir)
+            stats = self._fake_stats_script(root, f"parent_thread_id={parent}\noriginator=codex_exec\nsource=exec\n")
+            context = MODULE.collect_context(MODULE.parse_args([
+                "--root", tmpdir, "--thread-id", value, "--session-sid", value,
+                "--stats-script", str(stats), "--captured-at", "2026-11-15T01:00:00Z",
+            ]))
+        self.assertTrue(context.parent_thread_id == parent)
+        self.assertTrue(context.thread_id == context.session_sid == value)
+        self.assertTrue(f"parent_thread_id={parent}" in MODULE.render_kv(context))
+        self.assertTrue(MODULE.asdict(context)["parent_thread_id"] == parent)
+        markdown = MODULE.render_markdown(context, section="plan")
+        self.assertTrue(value not in markdown and parent not in markdown, "stats identity must be masked")
+        self.assertIn("- Parent thread ID: `<REDACTED>`", markdown)
 
     def test_wrapper_surface_shells_into_python_helper(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -275,6 +443,8 @@ class ProvenanceFacadeProjectRootTests(unittest.TestCase):
             )
 
             target_only = self._run_public(entry, target, environment, *stamp_arguments)
+            machine_before = self._run_public(entry, target, environment,
+                "planveyor_plan_provenance_context", "--session-key", "architect", "--format", "json")
 
             # A same-named pointer inside the runtime checkout must not leak
             # into the consumer's provenance, while an explicit --root still
@@ -282,6 +452,8 @@ class ProvenanceFacadeProjectRootTests(unittest.TestCase):
             write(fixture.runtime_root, ".planveyor.session.architect", "# decoy\nruntime-sid-decoy\n")
             commit_all(fixture.runtime_root, "runtime decoy session pointer")
             with_decoy = self._run_public(entry, target, environment, *stamp_arguments)
+            machine_after = self._run_public(entry, target, environment,
+                "planveyor_plan_provenance_context", "--session-key", "architect", "--format", "json")
             explicit_root = self._run_public(
                 entry,
                 target,
@@ -299,8 +471,11 @@ class ProvenanceFacadeProjectRootTests(unittest.TestCase):
 
         for result in (target_only, with_decoy, explicit_root):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("- Session SID: `target-sid-architect`", target_only.stdout)
-        self.assertIn("- Session SID: `target-sid-architect`", with_decoy.stdout)
+        for result in (machine_before, machine_after):
+            self.assertEqual(result.returncode, 0, "machine source readback must succeed")
+            self.assertTrue(json.loads(result.stdout)["session_sid"] == "target-sid-architect")
+        self.assertIn("- Session SID: `<REDACTED>`", target_only.stdout)
+        self.assertIn("- Session SID: `<REDACTED>`", with_decoy.stdout)
         self.assertNotIn("runtime-sid-decoy", with_decoy.stdout)
         self.assertIn("session_sid=runtime-sid-decoy", explicit_root.stdout)
 
@@ -342,10 +517,26 @@ class ProvenanceFacadeProjectRootTests(unittest.TestCase):
                 },
                 *stamp_arguments,
             )
+            for caller in (None, "", "thread-facade-caller"):
+                caller_env = dict(environment)
+                caller_env.pop("CODEX_THREAD_ID", None)
+                if caller is not None:
+                    caller_env["CODEX_THREAD_ID"] = caller
+                caller_env["CODEX_PARENT_THREAD_ID"] = "parent-not-forwarded"
+                machine = self._run_public(entry, target, caller_env,
+                    "planveyor_plan_provenance_context", "--format", "json")
+                self.assertEqual(machine.returncode, 0, "caller machine readback must succeed")
+                data = json.loads(machine.stdout)
+                if caller:
+                    self.assertTrue(data["thread_id"] == caller)
+                    self.assertEqual(data["captured_from"], "env")
+                else:
+                    self.assertTrue(data["thread_id"].startswith("N/A (why=CODEX_THREAD_ID"))
+                self.assertTrue(data["parent_thread_id"].startswith("N/A (why="))
 
         for result in (without_thread, empty_thread, with_thread):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("- Thread ID: `thread-facade-caller`", with_thread.stdout)
+        self.assertIn("- Thread ID: `<REDACTED>`", with_thread.stdout)
         self.assertIn("- Captured from: `env`", with_thread.stdout)
         self.assertNotIn("parent-not-forwarded", with_thread.stdout)
         for result in (without_thread, empty_thread):

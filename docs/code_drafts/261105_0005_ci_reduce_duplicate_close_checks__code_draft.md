@@ -28,9 +28,9 @@
 ## Provenance / session context
 - Source plan provenance: `docs/plans/261105_0005_ci_reduce_duplicate_close_checks.md#Plan-provenance--session-context`
 - Relation: `continued-here`
-- Thread ID: `01a1a8c9-2349-70d3-96c5-e79c78df59f9`
-- Parent thread ID: `01a193fb-f568-73e3-ab81-a731ce78ee34`
-- Session SID: `01a1a8c9-2349-70d3-96c5-e79c78df59f9`
+- Thread ID: `<REDACTED>`
+- Parent thread ID: `<REDACTED>`
+- Session SID: `<REDACTED>`
 - Launch surface: `manager-collab`
 - Captured from: `manual-owner`
 - Captured at: `2026-11-05T00:09:50Z`

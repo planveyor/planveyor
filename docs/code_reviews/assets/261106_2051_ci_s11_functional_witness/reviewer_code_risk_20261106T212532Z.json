@@ -28,7 +28,7 @@
   "run_id": "reviewer-code-risk-20261106T212532Z-01a1b0b4",
   "runner_id": "codex",
   "session_key": "reviewer_code_risk",
-  "sid": "01a1b0b4-0c54-76f3-95a5-2cf123a180bb",
+  "sid": "<REDACTED>",
   "source_refs": [
     "scripts/test_planveyor_init_capture.py:246",
     "scripts/test_planveyor_init_capture.py:475",

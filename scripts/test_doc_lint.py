@@ -1113,7 +1113,8 @@ class DocLintHarvestDurableCarrierTests(unittest.TestCase):
                 "# Follow-ups backlog — Coder memory dump\n",
             )
 
-            findings = MODULE.lint_harvest_durable_followup_carriers([backlog], root)
+            with mock.patch.object(MODULE, "REPO_ROOT", root), mock.patch.object(MODULE, "PRODUCT_REPO_ROOT", root):
+                findings = MODULE.lint_harvest_durable_followup_carriers([backlog], root)
 
         self.assertEqual(len(findings), 1)
         self.assertIn("NO FOLLOWUPS cannot rely only on memory-dump carriers", findings[0].message)
@@ -1134,7 +1135,8 @@ class DocLintHarvestDurableCarrierTests(unittest.TestCase):
                 "# Follow-ups backlog — Architect memory dump\n",
             )
 
-            findings = MODULE.lint_harvest_durable_followup_carriers([report], root)
+            with mock.patch.object(MODULE, "REPO_ROOT", root), mock.patch.object(MODULE, "PRODUCT_REPO_ROOT", root):
+                findings = MODULE.lint_harvest_durable_followup_carriers([report], root)
 
         self.assertEqual(len(findings), 1)
         self.assertIn("Handled-state cannot rely only on memory-dump carriers", findings[0].message)
@@ -1161,7 +1163,15 @@ class DocLintHarvestDurableCarrierTests(unittest.TestCase):
                 "# Roadmap\n",
             )
 
-            findings = MODULE.lint_harvest_durable_followup_carriers([report], root)
+            with mock.patch.object(MODULE, "REPO_ROOT", root), mock.patch.object(MODULE, "PRODUCT_REPO_ROOT", root):
+                backlog = root / "docs/followups/260327_1710_followups_range_deadbee_feed123.md"
+                self.assertEqual(MODULE.infer_repo_root_for_path(report, root), root.resolve())
+                self.assertTrue(MODULE.is_harvest_followup_semantic_file(report, root))
+                self.assertTrue(MODULE.is_harvest_followup_semantic_file(backlog, root))
+                bundle = MODULE._collect_related_semantic_files(report, root)
+                self.assertIn(report.resolve(), bundle)
+                self.assertIn(backlog.resolve(), bundle)
+                findings = MODULE.lint_harvest_durable_followup_carriers([report], root)
 
         self.assertEqual(findings, [])
 
@@ -1284,7 +1294,8 @@ class DocLintHarvestDurableCarrierTests(unittest.TestCase):
                 "- `NO FOLLOWUPS` — reason: no remaining actionable debt after full-wave harvest.\n",
             )
 
-            findings = MODULE.lint_harvest_durable_followup_carriers([report], root)
+            with mock.patch.object(MODULE, "REPO_ROOT", root), mock.patch.object(MODULE, "PRODUCT_REPO_ROOT", root):
+                findings = MODULE.lint_harvest_durable_followup_carriers([report], root)
 
         self.assertEqual(len(findings), 1)
         self.assertIn("De-scoped actionable debt is not materialized", findings[0].message)
@@ -1320,7 +1331,17 @@ class DocLintHarvestDurableCarrierTests(unittest.TestCase):
                 "- Unrelated promoted-plan-only cleanup intentionally removed from active scope; если по-прежнему нужно, вести отдельным follow-up.\n",
             )
 
-            findings = MODULE.lint_harvest_durable_followup_carriers([report], root)
+            with mock.patch.object(MODULE, "REPO_ROOT", root), mock.patch.object(MODULE, "PRODUCT_REPO_ROOT", root):
+                backlog = root / "docs/followups/260327_1038_followups_range_deadbee_feed123.md"
+                source_plan = root / "docs/plans/260324_0020_router_slot_lease_controls_and_activity_timestamps.md"
+                self.assertEqual(MODULE.infer_repo_root_for_path(report, root), root.resolve())
+                self.assertTrue(MODULE.is_harvest_followup_semantic_file(report, root))
+                self.assertTrue(MODULE.is_harvest_followup_semantic_file(backlog, root))
+                bundle = MODULE._collect_related_semantic_files(report, root)
+                self.assertIn(report.resolve(), bundle)
+                self.assertIn(backlog.resolve(), bundle)
+                self.assertIn(source_plan.resolve(), MODULE._collect_source_plan_refs(bundle, root))
+                findings = MODULE.lint_harvest_durable_followup_carriers([report], root)
 
         self.assertEqual(findings, [])
 

@@ -56,7 +56,7 @@
   "run_id": "reviewer_code_risk_20261108T171437Z",
   "runner_id": "codex",
   "session_key": "reviewer_code_risk",
-  "sid": "01a1b0b4-0c54-76f3-95a5-2cf123a180bb",
+  "sid": "<REDACTED>",
   "source_refs": [
     "scripts/run_test_shard.py:253",
     "scripts/run_test_shard.py:317",

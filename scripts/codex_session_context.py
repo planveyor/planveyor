@@ -361,14 +361,28 @@ def collect_context(args: argparse.Namespace) -> ProvenanceContext:
     )
 
 
+def _markdown_identity(value: str, *, field: str) -> str:
+    """Preserve only complete, payload-free missing markers for this field."""
+    missing = {
+        "thread_id": {"N/A (why=CODEX_THREAD_ID and wrapper receipts did not expose a live thread id)"},
+        "parent_thread_id": {"N/A (why=not exposed by env, wrapper receipts, or session stats)"},
+        "session_sid": {
+            "N/A (why=session key was not provided and ROLE env is empty)",
+            *(f"N/A (why=.planveyor.session.{role} is missing or empty)"
+              for role in ("architect", "planner", "coder", "reviewer", "manager")),
+        },
+    }
+    return value if value in missing[field] else "<REDACTED>"
+
+
 def render_markdown(context: ProvenanceContext, *, section: str) -> str:
     if section == "plan":
         lines = [
             PLAN_SECTION,
             f"- Relation: `{context.relation}`",
-            f"- Thread ID: `{context.thread_id}`",
-            f"- Parent thread ID: `{context.parent_thread_id}`",
-            f"- Session SID: `{context.session_sid}`",
+            f"- Thread ID: `{_markdown_identity(context.thread_id, field='thread_id')}`",
+            f"- Parent thread ID: `{_markdown_identity(context.parent_thread_id, field='parent_thread_id')}`",
+            f"- Session SID: `{_markdown_identity(context.session_sid, field='session_sid')}`",
             f"- Launch surface: `{context.launch_surface}`",
             f"- Captured from: `{context.captured_from}`",
             f"- Captured at: `{context.captured_at}`",
@@ -378,9 +392,9 @@ def render_markdown(context: ProvenanceContext, *, section: str) -> str:
             CODE_DRAFT_SECTION,
             "- Source plan provenance: `reuse PLAN_PATH carrier unless this draft is created/imported/backfilled separately`",
             f"- Relation: `{context.relation}`",
-            f"- Thread ID: `{context.thread_id}`",
-            f"- Parent thread ID: `{context.parent_thread_id}`",
-            f"- Session SID: `{context.session_sid}`",
+            f"- Thread ID: `{_markdown_identity(context.thread_id, field='thread_id')}`",
+            f"- Parent thread ID: `{_markdown_identity(context.parent_thread_id, field='parent_thread_id')}`",
+            f"- Session SID: `{_markdown_identity(context.session_sid, field='session_sid')}`",
             f"- Launch surface: `{context.launch_surface}`",
             f"- Captured from: `{context.captured_from}`",
             f"- Captured at: `{context.captured_at}`",
@@ -389,8 +403,8 @@ def render_markdown(context: ProvenanceContext, *, section: str) -> str:
         lines = [
             PACKET_SECTION,
             f"- Relation: `{context.relation}`",
-            f"- Thread ID: `{context.thread_id}`",
-            f"- Session SID: `{context.session_sid}`",
+            f"- Thread ID: `{_markdown_identity(context.thread_id, field='thread_id')}`",
+            f"- Session SID: `{_markdown_identity(context.session_sid, field='session_sid')}`",
             f"- Launch surface: `{context.launch_surface}`",
             f"- Captured from: `{context.captured_from}`",
             f"- Captured at: `{context.captured_at}`",

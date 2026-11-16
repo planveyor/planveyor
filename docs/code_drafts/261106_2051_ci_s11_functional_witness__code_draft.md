@@ -37,7 +37,7 @@
 ## Provenance / session context
 - Source plan provenance: `reuse PLAN_PATH carrier unless this draft is created/imported/backfilled separately`
 - Relation: `continued-here`
-- Thread ID: `01a1b0b3-5b5f-7ff2-8462-4c1f98b9f1d4`
+- Thread ID: `<REDACTED>`
 - Parent thread ID: `N/A (why=not exposed by env, wrapper receipts, or session stats)`
 - Session SID: `N/A (why=.planveyor.session.planner is missing or empty)`
 - Launch surface: `unknown (why=no env, wrapper receipt, or session stats origin identified the launch surface)`

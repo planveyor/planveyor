@@ -13,7 +13,7 @@
 - run_id: reviewer_code_risk_20261101T160418Z
 - runner_id: codex-native-collab
 - session_key: /root/reviewer_code_risk_sol_xhigh_v2
-- thread_id: 01a19403-8df0-7ba1-9bfb-1f7cee20a97c
+- thread_id: <REDACTED>
 - sid: unknown
 - profile: unknown
 - model: unknown
@@ -23,7 +23,7 @@
 - Findings: `risk:R1 severity=S2 domain=observability` — неполный запуск выдаёт planned observer counts за фактические; подробности в `## S2 Risk`.
 - No findings reason: N/A (why=одна S2 risk:R1; S1 не найдено).
 - Support: `docs/code_reviews/assets/261101_1252_ci_runtime_timing_diagnostics/reviewer_code_risk_20261101T160418Z.json`.
-- Support SHA-256: `750124645053d3b889412939658fe6b24d4303bd7c49c9dbc279fa5d53ea0273`.
+- Support SHA-256: `a20e0573ecbc39b8bc4bfbee7fc88a7df9cfd94ba33c387cf03326221dd5dffc`.
 - Source refs: `scripts/test_contract_authority_shell.py:636`, `scripts/test_contract_authority_shell.py:1243`, `scripts/test_planveyor_init_capture.py:292`, `scripts/test_planveyor_init_capture.py:3812`, `scripts/test_planveyor_init_capture.py:3891`.
 - Outcome / limits: source-bound Coder executions независимо перечитаны Risk; свежие controlled/partition checks и incomplete diagnostic probe не заявлены behavioral rerun, physical timeout или hosted proof. Immutable support самостоятельно открыт Contracts finalizer-ом.
 
@@ -33,7 +33,7 @@
 - run_id: reviewer_code_contracts_20261101T161648Z
 - runner_id: codex-native-collab
 - session_key: /root/reviewer_code_contracts_sol_xhigh_v2
-- thread_id: 01a19404-e037-78b0-ba01-bc4b39c5a18f
+- thread_id: <REDACTED>
 - sid: unknown
 - profile: unknown
 - model: unknown

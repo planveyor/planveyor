@@ -1,0 +1,20 @@
+{
+  "summary": "Публикуемое provenance скрывает идентификаторы провайдера; release scanner блокирует их известные contextual UUID forms.",
+  "contract_changes": [
+    "Четыре source/Copier пары provenance README и шаблонов используют <REDACTED> для найденных identity values и сохраняют N/A причины; field sets plan/code-draft/packet остаются 3/3/2.",
+    "Private collection, JSON/KV machine ABI, root/source selection и CODEX_THREAD_ID passthrough сохраняются; tracked Markdown не публикует UUID или opaque provider handles.",
+    "SECURITY допускает только явно scoped current-tree redaction provider fields и repair прямых SHA-256 references без изменения исторических claims, verdict, snapshots или опубликованной истории."
+  ],
+  "engine_changes": [
+    "Оба provenance writers скрывают present identity, включая fallback/copy и окончательную обработку обеих preserve branches.",
+    "Existing oss-release scanner получает blocker provider_identifier для finite structured/prose UUID grammar во всех scopes без test-path exemption; API/text/JSON token и diagnostic UUID paths маскируются."
+  ],
+  "sibling_actions": [
+    "Принять выбранную source version штатным planveyor sibling upgrade в отдельном локальном adaptation plan, который фиксирует full source commit, trusted runtime и actual target; live adoption этим notice не подтверждается."
+  ],
+  "checks": [
+    "В target выполнить существующие planveyor_consumer_doctor и planveyor_doc_lint через уже выбранный trusted runtime public facade с project текущего sibling.",
+    "Privacy-safe capture существующего planveyor_plan_provenance_context с собственными synthetic identities проверяет masked Markdown и exact field cardinality 3/3/2 для plan/code-draft/packet, а отдельный JSON readback сохраняет synthetic machine values и правильный source. Печатать только результат и имена полей; stdout/stderr не раскрывать даже при отказе.",
+    "Сверить docs/plans/README.md, docs/plans/_template.md, docs/code_drafts/_template.md и docs/rollout_packets/_template.md побайтно с соответствующими copier_template blobs выбранного full source commit; selected source pin и actual target задаёт локальный adaptation plan. Engine-only tests и make oss-release-scan в sibling не требуются."
+  ]
+}

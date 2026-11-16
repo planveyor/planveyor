@@ -64,9 +64,9 @@
 
 ## Plan provenance / session context
 - Relation: `continued-here`
-- Thread ID: `01a1a3fe-aba4-7113-9712-75d1e2a05b74`
-- Parent thread ID: `01a193fb-f568-73e3-ab81-a731ce78ee34`
-- Session SID: `01a1a3fe-aba4-7113-9712-75d1e2a05b74`
+- Thread ID: `<REDACTED>`
+- Parent thread ID: `<REDACTED>`
+- Session SID: `<REDACTED>`
 - Launch surface: `manager-collab`
 - Captured from: `session-stats`
 - Captured at: `2026-11-04T01:23:50Z`
@@ -176,11 +176,11 @@ Owner в root chat прямо разрешил: «обходите гард, н�
 
 | Role | Live task | Actual provider SID (diagnostic exception) |
 | --- | --- | --- |
-| Architect | `/root/architect_sol_ultra_v3` | `01a1a3f8-4b61-7990-85a7-772617f74a7f` |
-| Planner | `/root/planner_sol_ultra_v3` | `01a1a3fe-aba4-7113-9712-75d1e2a05b74` |
-| Coder | `/root/coder_sol_ultra_v3` | `01a1a401-218e-70c2-9fb0-8b7f29e1d26e` |
-| Reviewer risk | `/root/reviewer_code_risk_sol_ultra_v3` | `01a1a403-3d4b-7252-b2d0-14d0ba318323` |
-| Reviewer contracts | `/root/reviewer_code_contracts_sol_ultra_v3` | `01a1a406-3e8f-7483-ac37-d43357c3cac7` |
+| Architect | `/root/architect_sol_ultra_v3` | `<REDACTED>` |
+| Planner | `/root/planner_sol_ultra_v3` | `<REDACTED>` |
+| Coder | `/root/coder_sol_ultra_v3` | `<REDACTED>` |
+| Reviewer risk | `/root/reviewer_code_risk_sol_ultra_v3` | `<REDACTED>` |
+| Reviewer contracts | `/root/reviewer_code_contracts_sol_ultra_v3` | `<REDACTED>` |
 
 Сохранённые root readbacks показывают для каждой строки actual project текущей WORK, соответствующую role и Sol/ultra; статус `completed` относится к завершённому bootstrap, не объявляет текущее semantic execution завершённым. Per-role `invocation.json`, `native-readback.json`, `stdout`, `stderr`, `result.json` под `.tmp/ci_p3_proof/manager-v3-sid-admission-*` сохраняют actual argv/streams/rc и cache hashes без переноса private local paths сюда. У всех пяти writer runs `child_rc=0`, оба tee rc=0, `overall_rc=0`, cache/log hashes изменились. Предшествующий `.tmp/ci_p3_proof/manager-v3-admission-20261104T003655Z` сохранил настоящий `child_rc=1` на incompatible V2 task name, оба tee rc=0 и равные before/after cache hashes. Это exception proof, не canonical V2 admission и не разрешение для старого П2.
 
@@ -568,7 +568,7 @@ Private copy-only scanner, independent concrete candidate/freeze review и final
   "lane_id": "reviewer_code_risk",
   "runner_id": "codex",
   "session_key": "reviewer_code_risk",
-  "sid": "01a1a403-3d4b-7252-b2d0-14d0ba318323",
+  "sid": "<REDACTED>",
   "profile": "unknown",
   "model": "gpt-6.1-sol",
   "reasoning_effort": "ultra",
@@ -591,7 +591,7 @@ Private copy-only scanner, independent concrete candidate/freeze review и final
   "delta": "Optional strict subsets/--subset, all-subset membership после full partition, canonical-case filtering, additive report/planned identity и matrix14full3.12+compat3.10; lock и existing green predicates неизменны.",
   "outcome": "Risk lane без findings; готов только к canonical selector и независимой contracts lane, не к aggregate verdict.",
   "full_payload_ref": "docs/code_reviews/assets/261104_0314_ci_python_compat_subset/reviewer_code_risk_20261104T031325Z.json",
-  "full_payload_sha256": "022e894a368c026da8f4c62f1850d2f3759a75707db4d767b728c9909159996f"
+  "full_payload_sha256": "477b0fe5d71bac8d9bf839e6e273f6de2e582358325ef2149a1391894ac63686"
 }
 ```
 

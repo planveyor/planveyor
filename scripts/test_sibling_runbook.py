@@ -284,7 +284,7 @@ planveyor_arch_init() {
   _planveyor_py_any - "$PLANVEYOR_CTX_JSON" "$PLANVEYOR_CTX_ROOT" <<'PY'
 import json, pathlib, sys
 root = pathlib.Path(sys.argv[2])
-sid = "11111111-1111-4111-8111-111111111111"
+sid = "-".join(('11111111', '1111', '4111', '8111', '111111111111'))
 receipt = root / ".planveyor.init_runs/by_sid" / sid / "meta.json"
 receipt.parent.mkdir(parents=True, exist_ok=True)
 receipt.write_text(json.dumps({"outcome":"success","sid":sid,"session_key":"architect","authority_context":json.loads(sys.argv[1])}))

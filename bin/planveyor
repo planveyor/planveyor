@@ -222,7 +222,8 @@ zsh_bin=$(command -v zsh 2>/dev/null || true)
 cd -- "$project_root" || die 'cannot enter project root'
 
 # Of the caller's Codex session the clean child receives only a non-empty
-# CODEX_THREAD_ID, the thread id that plan provenance records; it is not a secret.
+# CODEX_THREAD_ID for private machine context; tracked provenance masks it
+# under SECURITY.md before publication.
 exec /usr/bin/env -i \
   PATH="$path_value" \
   HOME="$HOME" \

@@ -11,20 +11,20 @@
 - Lane status: complete
 - Target snapshot: BUNDLE=current bundle_sha256=70b57bf1427fe3164a8d1ffd225a85858a72f3b3980068c77e5967f42887645b
 - run_id: `reviewer_code_risk:20261105T011052Z:01a1a8cc`
-- runner_id: `codex`; session_key: `/root/reviewer_code_risk_sol_xhigh_v3`; sid: `01a1a8cc-2471-7622-9546-81e8a4f5923f`
+- runner_id: `codex`; session_key: `/root/reviewer_code_risk_sol_xhigh_v3`; sid: `<REDACTED>`
 - profile: `reviewer_code_risk`; model: `gpt-6.1-sol`; reasoning_effort: `ultra`
 - prompt_file: `docs/tools/prompts/reviewer_status_driven.md`
 - Coverage domains: correctness, tests quality, security/privacy, subprocess/timeouts, races/locks/atomicity, performance, observability, integrations, failure semantics
 - Findings: отсутствуют.
 - No findings reason: helper-selected current carrier из plan прочитан независимо. Guard убирает только повтор retryable-пары в True до reserve; False сохраняет обе команды/assertions каждой роли. Полный byte transform и завершённый source-bound run подтверждают сохранность сценариев.
 - Source refs: `scripts/test_contract_authority_shell.py:1224`, `scripts/test_contract_authority_shell.py:1278`, `scripts/test_contract_authority_shell.py:636`, `scripts/test_contract_authority_shell.py:1017`, `scripts/test_contract_authority_support.py:158`, `scripts/sibling_closeout.py:221`.
-- Support: [immutable risk payload](assets/261105_0005_ci_reduce_duplicate_close_checks/reviewer_code_risk_20261105T011052Z.json), SHA-256 `c2b23bbb996b9551c7db3d0b018bf72950b15caf1832cbdddd1b60484be727de`. Полные producer bytes остаются в этом существующем support; raw argv и приватные пути сюда не переносились.
+- Support: [immutable risk payload](assets/261105_0005_ci_reduce_duplicate_close_checks/reviewer_code_risk_20261105T011052Z.json), SHA-256 `b9f21bea8db67bc5d3baca23627272839a0c7b68102fd4b2191d3ca3aaeb7887`. Полные producer bytes остаются в этом существующем support; raw argv и приватные пути сюда не переносились.
 
 ## reviewer_code_contracts — GPT-6.1 Sol ultra
 - Lane status: complete
 - Target snapshot: BUNDLE=current bundle_sha256=70b57bf1427fe3164a8d1ffd225a85858a72f3b3980068c77e5967f42887645b
 - run_id: `reviewer_code_contracts:20261105T012017Z:01a1a8cf`
-- runner_id: `codex`; session_key: `/root/reviewer_code_contracts_sol_xhigh_v3`; sid: `01a1a8cf-b94e-79e3-bc06-1e03679ba917`
+- runner_id: `codex`; session_key: `/root/reviewer_code_contracts_sol_xhigh_v3`; sid: `<REDACTED>`
 - profile: `reviewer_code_contracts`; model: `gpt-6.1-sol`; reasoning_effort: `ultra`
 - prompt_file: `docs/tools/prompts/reviewer_status_driven.md`
 - Coverage domains: plan fidelity, architecture/design fit, maintainability, canon/materialization/build drift, API/schema, documentation/registry, integration semantics, config/deploy/rollout, review artifact truthfulness, accessibility/i18n, LLM/prompt/meta-review

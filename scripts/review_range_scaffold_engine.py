@@ -541,6 +541,38 @@ def _restore_section_placement(text: str, *, heading: str, next_heading: str | N
     return stripped[: anchor.start()] + replacement + stripped[anchor.start() :]
 
 
+def _redact_provenance_identity_fields(text: str, *, heading: str) -> str:
+    """Scrub restored/copy provenance without replacing its other metadata."""
+    missing = {
+        "Thread ID": {
+            "N/A (why=CODEX_THREAD_ID and wrapper receipts did not expose a live thread id)",
+            "N/A (why=helper returned no thread id)",
+            "N/A (why=generated plan did not materialize provenance before draft sync)",
+        },
+        "Parent thread ID": {
+            "N/A (why=not exposed by env, wrapper receipts, or session stats)",
+            "N/A (why=helper returned no parent thread id)",
+            "N/A (why=generated plan did not materialize provenance before draft sync)",
+        },
+        "Session SID": {
+            "N/A (why=session key was not provided and ROLE env is empty)",
+            "N/A (why=session key was not provided or .planveyor.session.<role> is missing)",
+            "N/A (why=helper returned no session sid)",
+            "N/A (why=generated plan did not materialize provenance before draft sync)",
+            *(f"N/A (why=.planveyor.session.{role} is missing or empty)"
+              for role in ("architect", "planner", "coder", "reviewer", "manager")),
+        },
+    }
+    section = re.compile(rf"(?ms)^## {re.escape(heading)}\n.*?(?=^## |\Z)")
+    fields = re.compile(r"(?m)^(- (?P<label>Thread ID|Parent thread ID|Session SID):[ \t]*)(?P<value>[^\n]*)$")
+    def redact(match: re.Match[str]) -> str:
+        value = match["value"].strip().strip("`")
+        if value in missing[match["label"]]:
+            return match[0]
+        return match[1] + "`<REDACTED>`"
+    return section.sub(lambda match: fields.sub(redact, match[0]), text)
+
+
 def _run_renderer(source: str, args: Sequence[str], *, root: Path) -> None:
     result = subprocess.run(
         [sys.executable, "-B", "-", *args],
@@ -876,6 +908,8 @@ def _render_and_publish(
                 draft_source_text,
                 sections=("Provenance / session context",),
             )
+        plan_text = _redact_provenance_identity_fields(plan_text, heading="Plan provenance / session context")
+        draft_text = _redact_provenance_identity_fields(draft_text, heading="Provenance / session context")
         if policy is not None:
             prose = policy["section_prose"]
             for key, heading in _POLICY_PROSE_KEYS.items():
@@ -1181,12 +1215,33 @@ def _collect_provenance_context(*, relation: str) -> dict[str, str]:
 
 
 def _render_plan_provenance(context: dict[str, str]) -> str:
+    missing = {
+        "thread_id": {
+            "N/A (why=CODEX_THREAD_ID and wrapper receipts did not expose a live thread id)",
+            "N/A (why=helper returned no thread id)",
+        },
+        "parent_thread_id": {
+            "N/A (why=not exposed by env, wrapper receipts, or session stats)",
+            "N/A (why=helper returned no parent thread id)",
+        },
+        "session_sid": {
+            "N/A (why=session key was not provided and ROLE env is empty)",
+            "N/A (why=session key was not provided or .planveyor.session.<role> is missing)",
+            "N/A (why=helper returned no session sid)",
+            *(f"N/A (why=.planveyor.session.{role} is missing or empty)"
+              for role in ("architect", "planner", "coder", "reviewer", "manager")),
+        },
+    }
+    def identity(field: str) -> str:
+        value = context[field]
+        return value if value in missing[field] else "<REDACTED>"
+
     return "\n".join(
         [
             f"- Relation: `{context['relation']}`",
-            f"- Thread ID: `{context['thread_id']}`",
-            f"- Parent thread ID: `{context['parent_thread_id']}`",
-            f"- Session SID: `{context['session_sid']}`",
+            f"- Thread ID: `{identity('thread_id')}`",
+            f"- Parent thread ID: `{identity('parent_thread_id')}`",
+            f"- Session SID: `{identity('session_sid')}`",
             f"- Launch surface: `{context['launch_surface']}`",
             f"- Captured from: `{context['captured_from']}`",
             f"- Captured at: `{context['captured_at']}`",

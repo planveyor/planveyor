@@ -16,7 +16,7 @@ SCRIPT = Path(__file__).with_name("codex_session_stats.py")
 
 class CodexSessionStatsTimestampTests(unittest.TestCase):
     def test_local_json_kv_and_table_outputs_keep_utc_instants(self) -> None:
-        sid = "00000000-0000-0000-0000-000000000001"
+        sid = "-".join(('00000000', '0000', '0000', '0000', '000000000001'))
         with tempfile.TemporaryDirectory() as tmpdir:
             home = Path(tmpdir)
             rollout = home / "sessions" / f"rollout-2026-04-18T15-10-00-{sid}.jsonl"

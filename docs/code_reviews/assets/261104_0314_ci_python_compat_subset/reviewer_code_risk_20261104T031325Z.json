@@ -87,7 +87,7 @@
   "run_id": "reviewer_code_risk_20261104T031325Z",
   "runner_id": "codex",
   "session_key": "reviewer_code_risk",
-  "sid": "01a1a403-3d4b-7252-b2d0-14d0ba318323",
+  "sid": "<REDACTED>",
   "source_refs": [
     ".github/workflows/checks.yml",
     "README.md",

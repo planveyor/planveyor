@@ -15,13 +15,13 @@
 - run_id: reviewer-code-risk-20261106T212532Z-01a1b0b4
 - runner_id: codex
 - session_key: reviewer_code_risk
-- sid: 01a1b0b4-0c54-76f3-95a5-2cf123a180bb
+- sid: <REDACTED>
 - profile: reviewer_code_risk
 - model: gpt-6.1-sol
 - reasoning_effort: ultra
 - prompt_file: docs/tools/prompts/reviewer_status_driven.md
 - Uses plan lane-run artifact: docs/plans/261106_2051_ci_s11_functional_witness.md#Evidence-chronological-append-only; selected run указан выше.
-- Support: assets/261106_2051_ci_s11_functional_witness/reviewer_code_risk_20261106T212532Z.json; SHA-256 581cb26d0a8b112ed1c5a9e85e85685bfe76e2d11b92595965976bd96567b201.
+- Support: assets/261106_2051_ci_s11_functional_witness/reviewer_code_risk_20261106T212532Z.json; SHA-256 15220e7366b36a37066820bab02637a87fc7e7a42704eb8a46645eff043406ce.
 - Findings: отсутствуют.
 - No findings reason: shared selector/support preflight выбрал no-findings carrier для current corrected F; real producer/receipt/holder/refusal semantics, пять independent fixtures и finite fail-closed guards проверены source-bound. Fresh static preservation/discovery отделены от qualified current F/guard proof reuse.
 - Source refs: scripts/test_planveyor_init_capture.py:246, scripts/test_planveyor_init_capture.py:475, scripts/test_planveyor_init_capture.py:3812; scripts/test_shards.json:631; scripts/planveyor/role_runtime.zsh:1025, scripts/planveyor/role_runtime.zsh:1128, scripts/planveyor/role_runtime.zsh:1239, scripts/planveyor/role_runtime.zsh:1335.
@@ -36,7 +36,7 @@
 - run_id: reviewer-code-contracts-20261106T213629Z-01a1b0b4
 - runner_id: codex
 - session_key: reviewer_code_contracts
-- sid: 01a1b0b4-5e5c-7b51-ba01-8c9e77203271
+- sid: <REDACTED>
 - profile: reviewer_code_contracts
 - model: gpt-6.1-sol
 - reasoning_effort: ultra
@@ -135,7 +135,7 @@ Post-write final-review-lint/final-plan-lint/final-doc/final-hygiene/final-bundl
 
 Все пять independent fixtures сохраняют own full legacy identity before/after. Обе nofollow branches удерживают exact reasons и sentinel; missing-parent открывает FIRST persisted success/exit0 child receipt до retry и другую success/exit0 receipt retry при тех же session bytes/lock inode. Реальные foreign owner/contender/refusal/release/death и interrupt→SAME-lock reacquire/release проверяются без mocks. Corrected ready+complete positive PID join остаётся в прежнем500×0.01 loop с parent/death guards; finite liveness bounds не заменены performance assertions или timestamp writers.
 
-Own literal source/manifest/protected11 checks и canonical --check prepared3.10+3.12 actual0 сохранили old raw bytes/AST/ordered IDs/original span/four5s/compat9/modes, canonical3528/s11=35. Fresh native snapshot совпал с обеими lanes и support SHA581cb26d0a8b112ed1c5a9e85e85685bfe76e2d11b92595965976bd96567b201. Все48 raw proof files из16 Coder groups независимо SHA-сверены: current corrected F Ran1 OK54.707s/process54.78s на prepared3.12.14 и timeout guard0 относятся к current module e7c9b32bbaac28db5a8e1be45ceeb04d57148835ae5c48494f0a113e13f76d38/F17a5f145f8f024a4582ba2d9c9fe1e65d6684aafbfb15d08c6047c2ede6c2e9c/manifest5d60ca023c77e655f14733824176740e3744e851c8baf7b5271d46ad47b801ff; prior eeed/54.634s historical. Runtime не повторялся, fixture temporary receipts не заявлены как retained artifacts: actual assertions исполнялись до штатного fixture teardown.
+Own literal source/manifest/protected11 checks и canonical --check prepared3.10+3.12 actual0 сохранили old raw bytes/AST/ordered IDs/original span/four5s/compat9/modes, canonical3528/s11=35. Fresh native snapshot совпал с обеими lanes и support SHA15220e7366b36a37066820bab02637a87fc7e7a42704eb8a46645eff043406ce. Все48 raw proof files из16 Coder groups независимо SHA-сверены: current corrected F Ran1 OK54.707s/process54.78s на prepared3.12.14 и timeout guard0 относятся к current module e7c9b32bbaac28db5a8e1be45ceeb04d57148835ae5c48494f0a113e13f76d38/F17a5f145f8f024a4582ba2d9c9fe1e65d6684aafbfb15d08c6047c2ede6c2e9c/manifest5d60ca023c77e655f14733824176740e3744e851c8baf7b5271d46ad47b801ff; prior eeed/54.634s historical. Runtime не повторялся, fixture temporary receipts не заявлены как retained artifacts: actual assertions исполнялись до штатного fixture teardown.
 
 Whole F около55s остаётся дорогой единицей с пятью complete fixtures; принятие functional coverage не является fast/whole-floor/hosted budget, original timing cause или observer-overhead acceptance. Current method сохраняется одним F. Если отдельный будущий budget decision потребует decomposition, допустим bounded proposal только между independent fixtures с exact-ID mapping и полным setup/teardown/imports/hooks/queue cost; dependent retry/reacquire chains и own full identities остаются целыми. Нового текущего deliverable/debt не установлено, existing labels row tracked elsewhere, family ещё не выполнялась.
 

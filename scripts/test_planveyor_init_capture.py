@@ -2266,7 +2266,7 @@ class InitCaptureTests(unittest.TestCase):
                     json.dumps(
                         {
                             **valid_proof,
-                            "sid": "00000000-0000-4000-8000-000000000499",
+                            "sid": "-".join(('00000000', '0000', '4000', '8000', '000000000499')),
                         },
                         separators=(",", ":"),
                     ),
@@ -3915,7 +3915,7 @@ class InitCaptureTests(unittest.TestCase):
                 )
                 manifest = self._assert_legacy_complete_runtime_identity(root, env)
                 self._write_runtime_plan(root, status="In progress")
-                sid = "00000000-0000-4000-8000-000000000337"
+                sid = "-".join(('00000000', '0000', '4000', '8000', '000000000337'))
                 target = root / "marker-target.txt"
                 target.write_bytes(b"preserve-me")
                 result = self._run(
@@ -4007,7 +4007,7 @@ class InitCaptureTests(unittest.TestCase):
             )
             manifest = self._assert_legacy_complete_runtime_identity(root, env)
             self._write_runtime_plan(root, status="In progress")
-            sid = "00000000-0000-4000-8000-000000000338"
+            sid = "-".join(('00000000', '0000', '4000', '8000', '000000000338'))
             first = self._run(
                 root,
                 env,

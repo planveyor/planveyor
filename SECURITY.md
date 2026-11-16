@@ -20,7 +20,7 @@ API_TOKEN=<REDACTED>
 
 Keep generated state, caches, temporary files, session artifacts, and external authentication outside the Planveyor product tree. Consumer repositories retain ownership of their own credentials, integration configuration, and target-local operational data.
 
-Planveyor-generated dispatch identifiers, CENSOR identifiers, and a manifest run_id may appear as public operational evidence identifiers when they bind a public artifact to its run. This allowance never includes provider user, session, SID, or thread identifiers, or credentials. Provider identifiers and credentials remain private and must be redacted before publication; frozen evidence and history are not rewritten here.
+Planveyor-generated dispatch identifiers, CENSOR identifiers, and a manifest run_id may appear as public operational evidence identifiers when they bind a public artifact to its run. This allowance never includes provider user, session, SID, or thread identifiers, or credentials. Provider identifiers and credentials remain private and must be redacted before publication; an explicitly scoped publication redaction may remove provider identity values from current-tree frozen artifacts and repair their direct SHA-256 references. Status, verdict, claims, nested snapshots and operational identifiers remain unchanged; published history is not rewritten.
 
 ## Public artifact review
 

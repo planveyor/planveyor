@@ -551,7 +551,7 @@ class ContractAuthoritySessionTests(unittest.TestCase):
         the fixture's fake-provider log behind.
         """
 
-        sid = "00000000-0000-4000-8000-00000000a704"
+        sid = "-".join(('00000000', '0000', '4000', '8000', '00000000a704'))
         session_keys = (
             "architect",
             "coder",

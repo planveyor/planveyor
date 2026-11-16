@@ -555,6 +555,26 @@ class OssReleaseScanTests(unittest.TestCase):
         _result, payload = self.json_scan(root, "--scope", "public-copy")
         self.assertEqual(payload["findings"], [])
 
+        value = "-".join(("f" * 8, "e" * 4, "7" + "d" * 3, "8" + "c" * 3, "b" * 12))
+        controls = [
+            "Thread ID: `<REDACTED>`", "Session SID: `N/A (why=missing)`", "thread_id=<thread>",
+            "Thread ID names a field", value, "trace=" + value,
+            *(key + "=" + value for key in ("dispatch_id", "censor_dispatch_id", "oracle_run_id", "run_id",
+                                            "foo_sid", "architect_sid", "sid_suffix", "unrelated")),
+            "censor:coder:" + value, '"foo sid": "' + value + '"',
+            "sid=extra " + value, "session extra " + value, "parent\n" + value,
+            "Thread ID:\n" + value, "sid=" + value + "_", "sid=_" + value,
+            "sid=___" + value + "___",
+        ]
+        for wrapper in ("", "'", '"', "`", "*", "**", "_", "__"):
+            for adjacent in ("A", "z", "0", "_", "-"):
+                controls += ["sid=" + adjacent + wrapper + value + wrapper,
+                             "sid=" + wrapper + value + wrapper + adjacent]
+        self.write(root, "provider_controls.md", "\n".join(controls) + "\n")
+        self.track(root, "provider_controls.md")
+        _result, negative = self.json_scan(root, "--scope", "public-copy")
+        self.assertEqual(negative["findings"], [])
+
     def test_binary_warning_line_zero_and_threshold(self) -> None:
         root = self.make_repo()
         self.write_bytes(root, "payload.dat", bytes((0xFF, 0x00, 0x80)))
@@ -611,6 +631,39 @@ class OssReleaseScanTests(unittest.TestCase):
         ]
         self.assertEqual(negatives, [])
         self.assertTrue(all(item["token"] == scan_mod.MASKED_TOKEN for item in payload["findings"]))
+
+        labels = ("Thread ID", "Parent thread ID", "Session SID", "thread_id", "parent_thread_id",
+                  "session_sid", "sid", "session_id", "observed_thread_id")
+        values = ["-".join(("f" * 8, "e" * 4, nibble + "d" * 3, "8" + "c" * 3, "b" * 12))
+                  for nibble in ("4", "7", "0")]
+        provider_lines = []
+        for label in labels:
+            for separator in (":", "="):
+                for whitespace in (" ", "\t"):
+                    for wrapper in ("", "'", '"', "`", "*", "**", "_", "__"):
+                        for value in values:
+                            provider_lines.append(wrapper + label.swapcase().replace(" ", whitespace) + wrapper +
+                                                  whitespace + separator + whitespace + wrapper + value.upper() + wrapper)
+        for anchor in ("SID", "session", "parent"):
+            for wrapper in ("", "'", '"', "`", "*", "**", "_", "__"):
+                provider_lines.append(anchor + "\t" + wrapper + values[0] + wrapper)
+        provider_lines.append("dispatch_id=" + values[0] + " Thread ID: " + values[1] + " fake synthetic CENSOR")
+        self.write(root, "provider_matrix.md", "\n".join(provider_lines) + "\n")
+        self.write(root, "scripts/test_provider_fixture.py", '"thread_id": "' + values[0] + '"\n')
+        self.write(root, "docs/plans/provider_history.md", "SID " + values[0] + "\n")
+        self.track(root, "provider_matrix.md", "scripts/test_provider_fixture.py", "docs/plans/provider_history.md")
+        _result, matrix = self.json_scan(root, "--scope", "public-copy")
+        provider = [item for item in matrix["findings"] if item["category"] == "provider_identifier"]
+        self.assertTrue(bool(provider), "contextual provider matrix must produce findings")
+        self.assertEqual({item["line"] for item in provider if item["path"] == "provider_matrix.md"},
+                         set(range(1, len(provider_lines) + 1)))
+        self.assertTrue(any(item["path"] == "scripts/test_provider_fixture.py" for item in provider))
+        self.assertTrue(all(item["severity"] == "blocker" and item["token"] == scan_mod.MASKED_TOKEN for item in provider))
+        for scope in ("all", "public-copy", "keep-set", "evidence"):
+            _result, scoped = self.json_scan(root, "--scope", scope)
+            self.assertTrue(any(item["category"] == "provider_identifier" for item in scoped["findings"]), scope)
+        blocked = self.run_scan(root, "--scope", "all", "--format", "json", "--fail-on", "blocker")
+        self.assertEqual(blocked.returncode, 1)
 
     def test_empty_user_credentials_and_version_context(self) -> None:
         root = self.make_repo()
@@ -817,6 +870,28 @@ class OssReleaseScanTests(unittest.TestCase):
         self.assertTrue(all(item["token"] == scan_mod.MASKED_TOKEN for item in payload["findings"]))
         self.assertTrue(all(finding.token == scan_mod.MASKED_TOKEN for finding in direct))
 
+        value = "-".join(("f" * 8, "e" * 4, "4" + "d" * 3, "8" + "c" * 3, "b" * 12))
+        rel = "provider-" + value + ".md"
+        self.write(root, rel, '"session_sid": "' + value + '"\n')
+        self.track(root, rel)
+        with mock.patch.dict(os.environ, direct_env, clear=True):
+            findings = scan_mod.scan(root, "public-copy")
+        provider = [item for item in findings if item.category == "provider_identifier"]
+        self.assertTrue(bool(provider), "API must expose a provider finding before masking assertions")
+        self.assertTrue(all(item.severity == "blocker" and item.token == scan_mod.MASKED_TOKEN for item in provider))
+        self.assertTrue(all(value not in item.path for item in findings), "Finding.path must mask UUID")
+        for format_name in ("text", "json"):
+            output = self.run_scan(root, "--scope", "public-copy", "--format", format_name, "--fail-on", "never")
+            self.assertEqual(output.returncode, 0)
+            self.assertTrue(value not in output.stdout + output.stderr, "formatted output must mask UUID")
+            if format_name == "json":
+                self.assertTrue(any(item["category"] == "provider_identifier" for item in json.loads(output.stdout)["findings"]))
+        safe_root = self.make_repo()
+        self.write(safe_root, rel, "ordinary safe content\n")
+        self.track(safe_root, rel)
+        _result, safe = self.json_scan(safe_root, "--scope", "public-copy")
+        self.assertEqual(safe["findings"], [])
+
     def test_archive_manifest_exact_set_and_no_git_fallback(self) -> None:
         with tempfile.TemporaryDirectory(prefix="oss_scan_archive_") as temporary:
             parent = Path(temporary)
@@ -864,6 +939,20 @@ class OssReleaseScanTests(unittest.TestCase):
             self.assertTrue(all(item["token"] == scan_mod.MASKED_TOKEN for item in findings))
             self.assertNotIn("acme_private", result.stdout + result.stderr)
             self.assertNotIn(metadata_secret, result.stdout + result.stderr)
+
+            value = "-".join(("f" * 8, "e" * 4, "7" + "d" * 3, "8" + "c" * 3, "b" * 12))
+            item["why_included"] = metadata_secret + " Session SID: " + value
+            manifest = self.manifest(parent, [item])
+            captured, privacy = self.json_scan(archive, "--archive-manifest", str(manifest),
+                                               "--scope", "public-copy", marker=marker)
+            provider = [finding for finding in privacy["findings"] if finding["category"] == "provider_identifier"]
+            self.assertTrue(bool(provider), "archive metadata must produce provider finding")
+            self.assertTrue(all(finding["line"] == 0 and finding["severity"] == "blocker" and
+                                finding["token"] == scan_mod.MASKED_TOKEN for finding in provider))
+            self.assertTrue(value not in captured.stdout + captured.stderr, "archive output must mask identity")
+            blocked = self.run_scan(archive, "--archive-manifest", str(manifest), "--scope", "public-copy",
+                                    "--format", "json", "--fail-on", "blocker", marker=marker)
+            self.assertEqual(blocked.returncode, 1)
 
     def test_archive_manifest_rejects_unsafe_or_nonexact_sets(self) -> None:
         cases = ("wrong-schema", "empty", "duplicate", "traversal", "missing", "extra", "symlink", "wrong-scope")

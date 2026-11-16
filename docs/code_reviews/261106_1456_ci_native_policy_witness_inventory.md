@@ -15,13 +15,13 @@
 - run_id: reviewer-code-risk-20261106T142507Z-01a1b0b4
 - runner_id: codex
 - session_key: reviewer_code_risk
-- sid: 01a1b0b4-0c54-76f3-95a5-2cf123a180bb
+- sid: <REDACTED>
 - profile: reviewer_code_risk
 - model: gpt-6.1-sol
 - reasoning_effort: ultra
 - prompt_file: docs/tools/prompts/reviewer_status_driven.md
 - Uses plan lane-run artifact: docs/plans/261106_1456_ci_native_policy_witness_inventory.md#Evidence-chronological-append-only; helper-selected run указан выше.
-- Support: assets/261106_1456_ci_native_policy_witness_inventory/reviewer_code_risk_20261106T142507Z.json; SHA-256 bc2faed5ba3046aa01a2b8253d6f00643d49a04de195f6dac90e5c677ddac9cf.
+- Support: assets/261106_1456_ci_native_policy_witness_inventory/reviewer_code_risk_20261106T142507Z.json; SHA-256 047193f0faf1ba64de26569b9624381ce0825eb02a21e18518426fed0f8db0e4.
 - Findings: отсутствуют.
 - No findings reason: selected compact carrier и immutable support проверены общим selector-ом; delta ограничена class docstring, bodies/fixtures/producers/IDs сохранены. Source-bound inventory описывает существующее coverage без нового runtime или бюджетного результата.
 - Source refs: scripts/test_sibling_runbook.py:256, scripts/test_sibling_runbook.py:624, scripts/test_sibling_runbook.py:782, scripts/test_sibling_runbook.py:1054, scripts/planveyor.zsh:2694, scripts/planveyor.zsh:17246.
@@ -36,7 +36,7 @@
 - run_id: reviewer-code-contracts-20261106T143646Z-01a1b0b4
 - runner_id: codex
 - session_key: reviewer_code_contracts
-- sid: 01a1b0b4-5e5c-7b51-ba01-8c9e77203271
+- sid: <REDACTED>
 - profile: reviewer_code_contracts
 - model: gpt-6.1-sol
 - reasoning_effort: ultra
@@ -123,7 +123,7 @@ Final proof refs: .tmp/ci_p5a1_proof/reviewer_contracts_20261106T143500Z/{final-
 
 Оба literal Source preservation / Protected artifacts blocks из finalized draft повторены Architect: actual child/stdouttee/stderrtee/final rc0. Raw prefix/suffix и полный AST вне единственного docstring node совпали с BASE; source SHA-256 90d6f0c560a81f0bb9a92123bc92f7d77a7c6775667c47e5bc039c93a99c7ea6, semantic AST SHA-256 dadfe55e0e26e1d922d193bf0195d0e942c657f543974f36a6a1b3e19e7558e1. Ordered IDs, 19 protected bytes/modes и 16 static floor IDs сохранены; весь s11 модуль, четыре прежних <5s cases и outer checks неизменны. Это static preservation и source-bound review, не новое runtime/discovery/hosted/provider или timing-budget доказательство.
 
-Независимый shared selector выбрал reviewer-code-risk-20261106T142507Z-01a1b0b4; immutable support SHA-256 bc2faed5ba3046aa01a2b8253d6f00643d49a04de195f6dac90e5c677ddac9cf прочитан полностью. Public planveyor_review_target_snapshot вернул тот же BUNDLE=current bundle_sha256=2167c8527c2217f2138648d378f2a69ba875d0b7b9a3b79817f659002e8d5b8c; обе lanes complete/no findings, нового live blocker или documentation gap нет. Первая попытка вызвать snapshot через runtime_py получила rc64 Unsupported runtime helper; это неверная helper surface, исправленная вызовом объявленного public command без source-shell fallback.
+Независимый shared selector выбрал reviewer-code-risk-20261106T142507Z-01a1b0b4; immutable support SHA-256 047193f0faf1ba64de26569b9624381ce0825eb02a21e18518426fed0f8db0e4 прочитан полностью. Public planveyor_review_target_snapshot вернул тот же BUNDLE=current bundle_sha256=2167c8527c2217f2138648d378f2a69ba875d0b7b9a3b79817f659002e8d5b8c; обе lanes complete/no findings, нового live blocker или documentation gap нет. Первая попытка вызвать snapshot через runtime_py получила rc64 Unsupported runtime helper; это неверная helper surface, исправленная вызовом объявленного public command без source-shell fallback.
 
 runner_quality: row_status=not_applicable; reason=plan-resident Coder/Reviewer evidence и обе lane metadata указывают native Codex; material non-default runner contribution не объявлен.
 

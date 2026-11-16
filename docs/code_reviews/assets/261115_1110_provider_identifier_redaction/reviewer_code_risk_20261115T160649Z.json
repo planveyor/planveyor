@@ -1,0 +1,977 @@
+{
+  "run_id": "reviewer_code_risk:20261115T160649Z",
+  "lane_id": "reviewer_code_risk",
+  "runner_id": "codex",
+  "session_key": "unknown",
+  "sid": "unknown",
+  "profile": "unknown",
+  "model": "gpt-6.1-sol",
+  "reasoning_effort": "ultra",
+  "prompt_file": "docs/tools/prompts/reviewer_status_driven.md",
+  "target_ref": "BUNDLE=current",
+  "coverage_domains": [
+    "корректность writer boundaries",
+    "privacy/security",
+    "качество и полнота regression proof",
+    "совместимость machine ABI и historical carriers",
+    "scope/операционные риски source handoff"
+  ],
+  "findings": [
+    {
+      "id": "risk:R1",
+      "severity": "S1",
+      "domain": "security/privacy",
+      "title": "Произвольный N/A-префикс обходит маскирование найденной identity",
+      "source_refs": [
+        "scripts/codex_session_context.py:364",
+        "scripts/review_range_scaffold_engine.py:544",
+        "scripts/review_range_scaffold_engine.py:1196"
+      ],
+      "precondition": "Непустое значение identity либо сохранённый provenance carrier начинается с N/A (why=...), но содержит private UUID. Repro использует только UUID, собранный из synthetic частей.",
+      "evidence": {
+        "cli_rc": 0,
+        "machine_identity_equals_supplied": true,
+        "fresh_leaked_identity_fields": {
+          "plan": 3,
+          "code-draft": 3,
+          "packet": 2
+        },
+        "restored_leaked_identity_fields": {
+          "plan": 3,
+          "code-draft": 3
+        },
+        "provider_findings": 0,
+        "ordinary_uuid_masked": true,
+        "genuine_missing_reason_preserved": true
+      },
+      "impact": "Новые startswith guards принимают непустой supplied value за отсутствие и публикуют его дословно. В воспроизведённой форме UUID находится в причине N/A, поэтому finite scanner ожидаемо не закрывает этот writer bypass; это не отдельное требование расширить scanner grammar.",
+      "recommendation": "Различать фактическое отсутствие и произвольный текст входной identity; сохранять только достоверные missing-value sentinels либо безопасно очищать их содержимое. Добавить fresh/restored regression на marker-shaped supplied value с сохранением genuine N/A и machine JSON/KV."
+    }
+  ],
+  "lane_status": "complete",
+  "no_findings_reason": "N/A (why=найден risk:R1)",
+  "limits": [
+    "Ревью exact56 source bundle и локальный synthetic proof; live provider incident, sibling adoption, hosted CI и publication не проверялись.",
+    "Finite scanner grammar сохранена; scanner0 в repro — ограничение defence-in-depth, не отдельный finding или требование расширить grammar.",
+    "Session key, SID и profile недоступны в подтверждённом runtime readback: unknown; model/effort взяты из actual role configuration, не из имени task.",
+    "Raw provider identity и raw command/test stdout/stderr не публикуются; baseline bytes и subprocess diagnostics использованы только в memory."
+  ],
+  "written_at": "2026-11-15T16:06:49Z",
+  "current": true,
+  "evidence": {
+    "baseline_commit": "3f5b2c1a903e92eea9551919a18e923eb4045a2e",
+    "target_count": 56,
+    "independent_readback": "Открыты текущий plan/draft, literal source/test delta, SECURITY/i18n, четыре source/Copier pairs, notice и bounded historical cleanup; historical summaries не заменяют exact current bundle.",
+    "focused": [
+      {
+        "phase": "harness-baseline",
+        "group": "focused",
+        "exit_code": 1,
+        "tests_run": 9,
+        "failures": 3,
+        "errors": 0,
+        "skipped": 0,
+        "result": "PASS"
+      },
+      {
+        "phase": "harness-green",
+        "group": "focused",
+        "exit_code": 0,
+        "tests_run": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "result": "PASS"
+      },
+      {
+        "phase": "writer-green",
+        "group": "focused",
+        "exit_code": 0,
+        "tests_run": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "result": "PASS"
+      },
+      {
+        "phase": "scanner-green",
+        "group": "focused",
+        "exit_code": 0,
+        "tests_run": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "result": "PASS"
+      }
+    ],
+    "all_green": [
+      {
+        "phase": "all-green",
+        "group": "full_primary",
+        "exit_code": 0,
+        "tests_run": 108,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "result": "PASS"
+      },
+      {
+        "phase": "all-green",
+        "group": "fixture",
+        "exit_code": 0,
+        "tests_run": 23,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "result": "PASS"
+      },
+      {
+        "phase": "all-green",
+        "group": "contextual",
+        "exit_code": 0,
+        "tests_run": 124,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "result": "PASS"
+      },
+      {
+        "phase": "all-green",
+        "group": "terminal",
+        "exit_code": 0,
+        "tests_run": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "result": "PASS"
+      }
+    ],
+    "cleanup": {
+      "files": 30,
+      "provider_replacements": 65,
+      "direct_hash_occurrences": 29,
+      "pinned_changed_artifacts": 9,
+      "direct_parent_paths": 14,
+      "unexpected_bytes_paths": [],
+      "remaining_provider_paths": []
+    },
+    "fixture_equivalence": {
+      "modules": 6,
+      "contexts": 10,
+      "result": "PASS"
+    },
+    "gates": {
+      "external_plan_lint_rc": 0,
+      "external_oracle_rc": 0,
+      "scope_check_rc": 0,
+      "scope_ok": true,
+      "scoped_whitespace_rc": 0,
+      "i18n_strict_rc": 0,
+      "historical_plans": 7,
+      "historical_reviews": 7,
+      "scoped_basic_hygiene_rc": 0,
+      "fast_composition_rc": 0,
+      "full_composition_rc": 0,
+      "whole_tree_all_scope_rc": 0,
+      "canonical_make_scan_rc": 0
+    },
+    "terminal_compatibility": {
+      "plans": 7,
+      "state": "not_current"
+    },
+    "carrier_readback": {
+      "byte_equal_pairs": 4,
+      "notice_shape": "PASS",
+      "before_materialization_own_carriers": 3,
+      "before_materialization_blockers": 0
+    },
+    "reproducer": {
+      "scope": "Только synthetic identity; существующие implementation/tests/targets не менялись. CLI child stdout/stderr захвачен в memory.",
+      "synthetic_value_expression": "\"-\".join((\"f\"*8, \"e\"*4, \"4\"+\"d\"*3, \"8\"+\"c\"*3, \"b\"*12))",
+      "supplied_value_shape": "N/A (why=receipt unavailable for <SYNTHETIC_UUID> unavailable)",
+      "steps": [
+        "Собрать UUID из synthetic pieces, передать непустую marker-shaped строку существующей --thread-id option и запросить markdown section plan.",
+        "Сравнить JSON identity с supplied value, проверить наличие synthetic UUID в captured Markdown без вывода значения.",
+        "Вызвать actual render_markdown на plan/code-draft/packet с этой строкой во всех identity полях; вызвать actual final restored-field scrub на plan/draft carrier.",
+        "Проверить actual scanner provider_identifier count и controls: ordinary UUID masked, genuine missing reason preserved."
+      ],
+      "observed": {
+        "cli_rc": 0,
+        "machine_identity_equals_supplied": true,
+        "fresh_leaked_identity_fields": {
+          "plan": 3,
+          "code-draft": 3,
+          "packet": 2
+        },
+        "restored_leaked_identity_fields": {
+          "plan": 3,
+          "code-draft": 3
+        },
+        "provider_findings": 0,
+        "ordinary_uuid_masked": true,
+        "genuine_missing_reason_preserved": true
+      },
+      "root_cause": "startswith(\"N/A (why=\") используется как доказательство отсутствия; произвольный непустой supplied/restored value может иметь такой префикс.",
+      "acceptance_boundary": "Current draft требует маскировать любое present UUID/opaque identity. Воспроизведённый CLI ввод не является автоматически созданным missing-value result.",
+      "route": "Новый same-contract writer gap внутри существующих targets; canonical B-id/status и aggregate verdict принадлежат reviewer_code_contracts."
+    },
+    "command_refs": [
+      "docs/code_drafts/261115_1110_provider_identifier_redaction__code_draft.md#source-proof-selector-groups",
+      "docs/code_drafts/261115_1110_provider_identifier_redaction__code_draft.md#proof-commands",
+      "docs/code_drafts/261115_1110_provider_identifier_redaction__code_draft.md#control-gates",
+      "scripts/codex_session_context.py:main",
+      "scripts/review_range_scaffold_engine.py:_redact_provenance_identity_fields",
+      "scripts/oss_release_scan.py:_line_findings"
+    ]
+  },
+  "target_snapshot": {
+  "bundle_sha256": "5751d65c0dac378ae8e7ff81dac258625eb913f7221e6373c4f42de8e70a2218",
+  "code_draft": "docs/code_drafts/261115_1110_provider_identifier_redaction__code_draft.md",
+  "files": [
+    {
+      "git_mode": "100644",
+      "path": "SECURITY.md",
+      "sha256": "4bb7381abe26b2b2ed738c6a35ce9a52ae301afd2fc296150ecba3f0cc50d54b",
+      "size_bytes": 2131
+    },
+    {
+      "git_mode": "100644",
+      "path": "SECURITY.ru.md",
+      "sha256": "63b64185a9fe206501cee1a355524385e64919dc50d133f2c0bcb54cfaeff234",
+      "size_bytes": 4367
+    },
+    {
+      "git_mode": "100755",
+      "path": "bin/planveyor",
+      "sha256": "652bf17b81b34d1ba5a2ccc825a154632f3b1549a474ad4ae66ec2ee8e5563d0",
+      "size_bytes": 9832
+    },
+    {
+      "git_mode": "100644",
+      "path": "copier_template/docs/code_drafts/_template.md",
+      "sha256": "ba1e18c2f684c147def4492060c866b63b410965b75c1edbe4c702a1defead41",
+      "size_bytes": 22237
+    },
+    {
+      "git_mode": "100644",
+      "path": "copier_template/docs/plans/README.md",
+      "sha256": "dd7b1c5bb860f84f9608cc416361a519b456a584254c740b15f87341fcdd35a6",
+      "size_bytes": 225972
+    },
+    {
+      "git_mode": "100644",
+      "path": "copier_template/docs/plans/_template.md",
+      "sha256": "4a7b84ba7f857ca4c0318faa864bf7585fe11a08601c38560ad5627c1660e6f4",
+      "size_bytes": 63143
+    },
+    {
+      "git_mode": "100644",
+      "path": "copier_template/docs/rollout_packets/_template.md",
+      "sha256": "59d34af9f0307b4ef5f35bbc4f689ae0099473be613baae5679eb272f9822a59",
+      "size_bytes": 9077
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_drafts/261101_0052_ci_test_expectations_rebuild__code_draft.md",
+      "sha256": "7133ba4891512c08d150b0ab6bbc5f7b6b39a568dc63205eadd26e5674f6f8ad",
+      "size_bytes": 20690
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_drafts/261101_1252_ci_runtime_timing_diagnostics__code_draft.md",
+      "sha256": "a7ee5ceef202ddb96ef7215d2708359074aaeae5704d995ca80c82aaff8e20ac",
+      "size_bytes": 29061
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_drafts/261104_0314_ci_python_compat_subset__code_draft.md",
+      "sha256": "c40321d077ee9cbadba937881ba8f76385d9fb559de3ed23a78c48a281de5ed2",
+      "size_bytes": 26846
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_drafts/261105_0005_ci_reduce_duplicate_close_checks__code_draft.md",
+      "sha256": "5d1952dc8686a3b743c526198a083d7fb15bbff8765f660013d7355d22e3a9b2",
+      "size_bytes": 22710
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_drafts/261106_1456_ci_native_policy_witness_inventory__code_draft.md",
+      "sha256": "e18bbdcfd7fd290bcb37ecf39211ab1ed1b9cd8b01e1db47e383d7cd6755c98e",
+      "size_bytes": 16103
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_drafts/261106_2051_ci_s11_functional_witness__code_draft.md",
+      "sha256": "507101e4831b3fd5a708b0f638ad481721b25c17ea5e68c90dd49386dbd1e290",
+      "size_bytes": 28981
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_drafts/261108_1651_ci_fast_full_result_aggregation__code_draft.md",
+      "sha256": "27b9006bc59a733823c6b5857925939ced02980de971a49b7ee89592da975be5",
+      "size_bytes": 50534
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_drafts/261112_2300_manager_init_bootstrap_pointers__code_draft.md",
+      "sha256": "2ffe7616b8161115b1a46ecacabaaa45f117d7e4fcdcbd5e739c541655ca9888",
+      "size_bytes": 17831
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_drafts/261113_2345_packet_template_drift__code_draft.md",
+      "sha256": "6cd8847532a8911124a4b4ee6aa3ba0e62b1e31ef1c4ee31e47ffacc908d5010",
+      "size_bytes": 30426
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_drafts/_template.md",
+      "sha256": "ba1e18c2f684c147def4492060c866b63b410965b75c1edbe4c702a1defead41",
+      "size_bytes": 22237
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_reviews/261101_0052_ci_test_expectations_rebuild.md",
+      "sha256": "37ee153ab3084b6c94a4ed0a2b8af8a0542e3350d1617cd7ee5e565b05d88a05",
+      "size_bytes": 14926
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_reviews/261101_1252_ci_runtime_timing_diagnostics.md",
+      "sha256": "46cd15454f56c630c2bb454280d7e3034e76a0642eb5bc8ccd4195ade421bbe8",
+      "size_bytes": 92313
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_reviews/261104_0314_ci_python_compat_subset.md",
+      "sha256": "2f6ef35dc5fbc764fd95cdf637aef990318bdac8f384e9ec3648603a6859d3a3",
+      "size_bytes": 24428
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_reviews/261105_0005_ci_reduce_duplicate_close_checks.md",
+      "sha256": "4d2f0e7b4601a47cfcdf16aad2ea7b74a948b6bccb710bb1849b1ad4e22565b5",
+      "size_bytes": 15179
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_reviews/261106_1456_ci_native_policy_witness_inventory.md",
+      "sha256": "6453f755ecab90cf8c76bbb8d2251b3974a91edda9a187e7754b61d1e51b81ec",
+      "size_bytes": 16971
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_reviews/261106_2051_ci_s11_functional_witness.md",
+      "sha256": "964b8bb42c96faa1a5abd9fa0772a328716d847dd65e105b2219eb95c1293005",
+      "size_bytes": 19753
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_reviews/261108_1651_ci_fast_full_result_aggregation.md",
+      "sha256": "e9e2ca820036842c7a8335a936fe1cb740358cb32f653f2eb5f60dec00f8bef4",
+      "size_bytes": 17472
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_reviews/assets/261101_0052_ci_test_expectations_rebuild/reviewer_code_risk_20261101011051Z.json",
+      "sha256": "29d047a60d7fc6c81834d5bc1cde84fb9880ac714fad95080288bf20cb042636",
+      "size_bytes": 5606
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_reviews/assets/261101_1252_ci_runtime_timing_diagnostics/reviewer_code_risk_20261101T160418Z.json",
+      "sha256": "a20e0573ecbc39b8bc4bfbee7fc88a7df9cfd94ba33c387cf03326221dd5dffc",
+      "size_bytes": 8123
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_reviews/assets/261104_0314_ci_python_compat_subset/reviewer_code_risk_20261104T031325Z.json",
+      "sha256": "477b0fe5d71bac8d9bf839e6e273f6de2e582358325ef2149a1391894ac63686",
+      "size_bytes": 12709
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_reviews/assets/261105_0005_ci_reduce_duplicate_close_checks/reviewer_code_risk_20261105T011052Z.json",
+      "sha256": "b9f21bea8db67bc5d3baca23627272839a0c7b68102fd4b2191d3ca3aaeb7887",
+      "size_bytes": 8849
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_reviews/assets/261106_1456_ci_native_policy_witness_inventory/reviewer_code_risk_20261106T142507Z.json",
+      "sha256": "047193f0faf1ba64de26569b9624381ce0825eb02a21e18518426fed0f8db0e4",
+      "size_bytes": 3922
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_reviews/assets/261106_2051_ci_s11_functional_witness/reviewer_code_risk_20261106T212532Z.json",
+      "sha256": "15220e7366b36a37066820bab02637a87fc7e7a42704eb8a46645eff043406ce",
+      "size_bytes": 11979
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/code_reviews/assets/261108_1651_ci_fast_full_result_aggregation/reviewer_code_risk_20261108T171437Z.json",
+      "sha256": "ba4914bc343483a0dad28664ad4a400fabbba544d8ca16fd37ddd28e709022ab",
+      "size_bytes": 17944
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/contract_notices/261115_1110_provider_identifier_redaction.json",
+      "sha256": "78a27092b973ab75b329cb5a2f32ad14c6f7c7586229541f8a722bb5509d13db",
+      "size_bytes": 2886
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/plans/261101_0052_ci_test_expectations_rebuild.md",
+      "sha256": "455322bcb09efdc14ca52f4802d8b9616ba4021b7688d5e2707c9860231b4113",
+      "size_bytes": 134474
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/plans/261101_1252_ci_runtime_timing_diagnostics.md",
+      "sha256": "a1d2484a4bf0e164bb94a4b1784014bcbc7a07cf2edd6f97bc9d791f9df45856",
+      "size_bytes": 137344
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/plans/261104_0314_ci_python_compat_subset.md",
+      "sha256": "4aa31c0e170013b9d21854b622122eb10884a9f8d1dd4c1b803f73fbacc9d595",
+      "size_bytes": 154536
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/plans/261105_0005_ci_reduce_duplicate_close_checks.md",
+      "sha256": "cc77403d8e525101c1c30a2ec50019f2a2d0f587c255a732fc4a3e41e6e9ccf3",
+      "size_bytes": 106944
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/plans/261106_1456_ci_native_policy_witness_inventory.md",
+      "sha256": "ddf82682b56a5a6c8fcee49498152c8c627aa2d11b53c225e9d5201e0fbcee8e",
+      "size_bytes": 134345
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/plans/261106_2051_ci_s11_functional_witness.md",
+      "sha256": "a35a8c998c886174931b7ac05d409182026a5e489587e9cc925ef4627018a774",
+      "size_bytes": 162934
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/plans/261108_1651_ci_fast_full_result_aggregation.md",
+      "sha256": "03a3d8d1d573c1dc6884854bb9ba913f9c7fd52067ee6726c148c18a27556f67",
+      "size_bytes": 150483
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/plans/README.md",
+      "sha256": "dd7b1c5bb860f84f9608cc416361a519b456a584254c740b15f87341fcdd35a6",
+      "size_bytes": 225972
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/plans/_template.md",
+      "sha256": "4a7b84ba7f857ca4c0318faa864bf7585fe11a08601c38560ad5627c1660e6f4",
+      "size_bytes": 63143
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/rollout_packets/_template.md",
+      "sha256": "59d34af9f0307b4ef5f35bbc4f689ae0099473be613baae5679eb272f9822a59",
+      "size_bytes": 9077
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/codex_session_context.py",
+      "sha256": "89711e06dbbbb37891bccca3d852c2e83563e90c48b5cdf8bac728628b2ae105",
+      "size_bytes": 17666
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/oss_release_scan.py",
+      "sha256": "a43af44e85e82631a4be302166b99ead9ed94c723f6c431d4249b89f360ecaa3",
+      "size_bytes": 43827
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/review_range_scaffold_engine.py",
+      "sha256": "1c5084cb3439555b49aeedab579aee2f117d2ca3570c386a05b5ed5606d09599",
+      "size_bytes": 107139
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/test_codex_session_context.py",
+      "sha256": "9a92e918ae134b467eea4da2a361b3d79695c54537670df5348019b8350b2f8f",
+      "size_bytes": 20677
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/test_codex_session_stats.py",
+      "sha256": "48f1da492881cedd91cb1a4920a60d0014bfba70a69cd4f0abedb40df6889a89",
+      "size_bytes": 3228
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/test_contract_authority_provenance.py",
+      "sha256": "212845e2024c42b9887421d66e56cf0c711bb323a6a093a415c21cbee8c64ef7",
+      "size_bytes": 12381
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/test_contract_authority_sessions.py",
+      "sha256": "5231640c4eb3a1bf8082462d22a13cc090696e1b38fe3372d7cadf55ad1c3fa1",
+      "size_bytes": 34976
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/test_doc_lint.py",
+      "sha256": "032f5aadb2f258bab1adc047e05e28f7c961c1458bfedeae12daf2bfa72d4972",
+      "size_bytes": 100018
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/test_oss_release_scan.py",
+      "sha256": "22e5fa5fe62060833676ec19c2d5408c6eb72ea2bb7b0b2b2781ebb5fa01a06d",
+      "size_bytes": 54193
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/test_planveyor_bare_entrypoints.py",
+      "sha256": "bb5a0c396ade91da12f7ebe6ec095f8ff6a6920d9f8ee360983baaac52276c03",
+      "size_bytes": 196001
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/test_planveyor_init_capture.py",
+      "sha256": "e1b37ba733883097557c561c1b4796bb0164f1283a7f7d8fbac9a6fcb5405d18",
+      "size_bytes": 340136
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/test_planveyor_review_range_init.py",
+      "sha256": "bb4aaac04a228081b16959420610d2e38ef14af7e7d81d93c962fae4b27aa9d0",
+      "size_bytes": 130807
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/test_review_artifact_lint.py",
+      "sha256": "e3036abc9ddc4eb10dda0526dfd18c144a7ff5ffb660ecb364a768b7a5f73958",
+      "size_bytes": 257993
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/test_sibling_runbook.py",
+      "sha256": "a2a6621ade2d3601a74aef914b1921f67918e800efd745933fb047fde24140f6",
+      "size_bytes": 82310
+    }
+  ],
+  "hash_basis": "sha256 over canonical JSON (ensure_ascii=False, sort_keys=True, separators=(',', ':')) of hash_basis_payload; targets come from the primary code_draft_meta.targets, are normalized to repo-relative POSIX paths, sorted by path, and each file authenticates its bytes plus normalized git_mode (100755 iff the owner-execute bit is set, otherwise 100644)",
+  "hash_basis_payload": {
+    "algorithm": "sha256",
+    "files": [
+      {
+        "git_mode": "100644",
+        "path": "SECURITY.md",
+        "sha256": "4bb7381abe26b2b2ed738c6a35ce9a52ae301afd2fc296150ecba3f0cc50d54b",
+        "size_bytes": 2131
+      },
+      {
+        "git_mode": "100644",
+        "path": "SECURITY.ru.md",
+        "sha256": "63b64185a9fe206501cee1a355524385e64919dc50d133f2c0bcb54cfaeff234",
+        "size_bytes": 4367
+      },
+      {
+        "git_mode": "100755",
+        "path": "bin/planveyor",
+        "sha256": "652bf17b81b34d1ba5a2ccc825a154632f3b1549a474ad4ae66ec2ee8e5563d0",
+        "size_bytes": 9832
+      },
+      {
+        "git_mode": "100644",
+        "path": "copier_template/docs/code_drafts/_template.md",
+        "sha256": "ba1e18c2f684c147def4492060c866b63b410965b75c1edbe4c702a1defead41",
+        "size_bytes": 22237
+      },
+      {
+        "git_mode": "100644",
+        "path": "copier_template/docs/plans/README.md",
+        "sha256": "dd7b1c5bb860f84f9608cc416361a519b456a584254c740b15f87341fcdd35a6",
+        "size_bytes": 225972
+      },
+      {
+        "git_mode": "100644",
+        "path": "copier_template/docs/plans/_template.md",
+        "sha256": "4a7b84ba7f857ca4c0318faa864bf7585fe11a08601c38560ad5627c1660e6f4",
+        "size_bytes": 63143
+      },
+      {
+        "git_mode": "100644",
+        "path": "copier_template/docs/rollout_packets/_template.md",
+        "sha256": "59d34af9f0307b4ef5f35bbc4f689ae0099473be613baae5679eb272f9822a59",
+        "size_bytes": 9077
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_drafts/261101_0052_ci_test_expectations_rebuild__code_draft.md",
+        "sha256": "7133ba4891512c08d150b0ab6bbc5f7b6b39a568dc63205eadd26e5674f6f8ad",
+        "size_bytes": 20690
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_drafts/261101_1252_ci_runtime_timing_diagnostics__code_draft.md",
+        "sha256": "a7ee5ceef202ddb96ef7215d2708359074aaeae5704d995ca80c82aaff8e20ac",
+        "size_bytes": 29061
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_drafts/261104_0314_ci_python_compat_subset__code_draft.md",
+        "sha256": "c40321d077ee9cbadba937881ba8f76385d9fb559de3ed23a78c48a281de5ed2",
+        "size_bytes": 26846
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_drafts/261105_0005_ci_reduce_duplicate_close_checks__code_draft.md",
+        "sha256": "5d1952dc8686a3b743c526198a083d7fb15bbff8765f660013d7355d22e3a9b2",
+        "size_bytes": 22710
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_drafts/261106_1456_ci_native_policy_witness_inventory__code_draft.md",
+        "sha256": "e18bbdcfd7fd290bcb37ecf39211ab1ed1b9cd8b01e1db47e383d7cd6755c98e",
+        "size_bytes": 16103
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_drafts/261106_2051_ci_s11_functional_witness__code_draft.md",
+        "sha256": "507101e4831b3fd5a708b0f638ad481721b25c17ea5e68c90dd49386dbd1e290",
+        "size_bytes": 28981
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_drafts/261108_1651_ci_fast_full_result_aggregation__code_draft.md",
+        "sha256": "27b9006bc59a733823c6b5857925939ced02980de971a49b7ee89592da975be5",
+        "size_bytes": 50534
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_drafts/261112_2300_manager_init_bootstrap_pointers__code_draft.md",
+        "sha256": "2ffe7616b8161115b1a46ecacabaaa45f117d7e4fcdcbd5e739c541655ca9888",
+        "size_bytes": 17831
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_drafts/261113_2345_packet_template_drift__code_draft.md",
+        "sha256": "6cd8847532a8911124a4b4ee6aa3ba0e62b1e31ef1c4ee31e47ffacc908d5010",
+        "size_bytes": 30426
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_drafts/_template.md",
+        "sha256": "ba1e18c2f684c147def4492060c866b63b410965b75c1edbe4c702a1defead41",
+        "size_bytes": 22237
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_reviews/261101_0052_ci_test_expectations_rebuild.md",
+        "sha256": "37ee153ab3084b6c94a4ed0a2b8af8a0542e3350d1617cd7ee5e565b05d88a05",
+        "size_bytes": 14926
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_reviews/261101_1252_ci_runtime_timing_diagnostics.md",
+        "sha256": "46cd15454f56c630c2bb454280d7e3034e76a0642eb5bc8ccd4195ade421bbe8",
+        "size_bytes": 92313
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_reviews/261104_0314_ci_python_compat_subset.md",
+        "sha256": "2f6ef35dc5fbc764fd95cdf637aef990318bdac8f384e9ec3648603a6859d3a3",
+        "size_bytes": 24428
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_reviews/261105_0005_ci_reduce_duplicate_close_checks.md",
+        "sha256": "4d2f0e7b4601a47cfcdf16aad2ea7b74a948b6bccb710bb1849b1ad4e22565b5",
+        "size_bytes": 15179
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_reviews/261106_1456_ci_native_policy_witness_inventory.md",
+        "sha256": "6453f755ecab90cf8c76bbb8d2251b3974a91edda9a187e7754b61d1e51b81ec",
+        "size_bytes": 16971
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_reviews/261106_2051_ci_s11_functional_witness.md",
+        "sha256": "964b8bb42c96faa1a5abd9fa0772a328716d847dd65e105b2219eb95c1293005",
+        "size_bytes": 19753
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_reviews/261108_1651_ci_fast_full_result_aggregation.md",
+        "sha256": "e9e2ca820036842c7a8335a936fe1cb740358cb32f653f2eb5f60dec00f8bef4",
+        "size_bytes": 17472
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_reviews/assets/261101_0052_ci_test_expectations_rebuild/reviewer_code_risk_20261101011051Z.json",
+        "sha256": "29d047a60d7fc6c81834d5bc1cde84fb9880ac714fad95080288bf20cb042636",
+        "size_bytes": 5606
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_reviews/assets/261101_1252_ci_runtime_timing_diagnostics/reviewer_code_risk_20261101T160418Z.json",
+        "sha256": "a20e0573ecbc39b8bc4bfbee7fc88a7df9cfd94ba33c387cf03326221dd5dffc",
+        "size_bytes": 8123
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_reviews/assets/261104_0314_ci_python_compat_subset/reviewer_code_risk_20261104T031325Z.json",
+        "sha256": "477b0fe5d71bac8d9bf839e6e273f6de2e582358325ef2149a1391894ac63686",
+        "size_bytes": 12709
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_reviews/assets/261105_0005_ci_reduce_duplicate_close_checks/reviewer_code_risk_20261105T011052Z.json",
+        "sha256": "b9f21bea8db67bc5d3baca23627272839a0c7b68102fd4b2191d3ca3aaeb7887",
+        "size_bytes": 8849
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_reviews/assets/261106_1456_ci_native_policy_witness_inventory/reviewer_code_risk_20261106T142507Z.json",
+        "sha256": "047193f0faf1ba64de26569b9624381ce0825eb02a21e18518426fed0f8db0e4",
+        "size_bytes": 3922
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_reviews/assets/261106_2051_ci_s11_functional_witness/reviewer_code_risk_20261106T212532Z.json",
+        "sha256": "15220e7366b36a37066820bab02637a87fc7e7a42704eb8a46645eff043406ce",
+        "size_bytes": 11979
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/code_reviews/assets/261108_1651_ci_fast_full_result_aggregation/reviewer_code_risk_20261108T171437Z.json",
+        "sha256": "ba4914bc343483a0dad28664ad4a400fabbba544d8ca16fd37ddd28e709022ab",
+        "size_bytes": 17944
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/contract_notices/261115_1110_provider_identifier_redaction.json",
+        "sha256": "78a27092b973ab75b329cb5a2f32ad14c6f7c7586229541f8a722bb5509d13db",
+        "size_bytes": 2886
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/plans/261101_0052_ci_test_expectations_rebuild.md",
+        "sha256": "455322bcb09efdc14ca52f4802d8b9616ba4021b7688d5e2707c9860231b4113",
+        "size_bytes": 134474
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/plans/261101_1252_ci_runtime_timing_diagnostics.md",
+        "sha256": "a1d2484a4bf0e164bb94a4b1784014bcbc7a07cf2edd6f97bc9d791f9df45856",
+        "size_bytes": 137344
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/plans/261104_0314_ci_python_compat_subset.md",
+        "sha256": "4aa31c0e170013b9d21854b622122eb10884a9f8d1dd4c1b803f73fbacc9d595",
+        "size_bytes": 154536
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/plans/261105_0005_ci_reduce_duplicate_close_checks.md",
+        "sha256": "cc77403d8e525101c1c30a2ec50019f2a2d0f587c255a732fc4a3e41e6e9ccf3",
+        "size_bytes": 106944
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/plans/261106_1456_ci_native_policy_witness_inventory.md",
+        "sha256": "ddf82682b56a5a6c8fcee49498152c8c627aa2d11b53c225e9d5201e0fbcee8e",
+        "size_bytes": 134345
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/plans/261106_2051_ci_s11_functional_witness.md",
+        "sha256": "a35a8c998c886174931b7ac05d409182026a5e489587e9cc925ef4627018a774",
+        "size_bytes": 162934
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/plans/261108_1651_ci_fast_full_result_aggregation.md",
+        "sha256": "03a3d8d1d573c1dc6884854bb9ba913f9c7fd52067ee6726c148c18a27556f67",
+        "size_bytes": 150483
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/plans/README.md",
+        "sha256": "dd7b1c5bb860f84f9608cc416361a519b456a584254c740b15f87341fcdd35a6",
+        "size_bytes": 225972
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/plans/_template.md",
+        "sha256": "4a7b84ba7f857ca4c0318faa864bf7585fe11a08601c38560ad5627c1660e6f4",
+        "size_bytes": 63143
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/rollout_packets/_template.md",
+        "sha256": "59d34af9f0307b4ef5f35bbc4f689ae0099473be613baae5679eb272f9822a59",
+        "size_bytes": 9077
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/codex_session_context.py",
+        "sha256": "89711e06dbbbb37891bccca3d852c2e83563e90c48b5cdf8bac728628b2ae105",
+        "size_bytes": 17666
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/oss_release_scan.py",
+        "sha256": "a43af44e85e82631a4be302166b99ead9ed94c723f6c431d4249b89f360ecaa3",
+        "size_bytes": 43827
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/review_range_scaffold_engine.py",
+        "sha256": "1c5084cb3439555b49aeedab579aee2f117d2ca3570c386a05b5ed5606d09599",
+        "size_bytes": 107139
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/test_codex_session_context.py",
+        "sha256": "9a92e918ae134b467eea4da2a361b3d79695c54537670df5348019b8350b2f8f",
+        "size_bytes": 20677
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/test_codex_session_stats.py",
+        "sha256": "48f1da492881cedd91cb1a4920a60d0014bfba70a69cd4f0abedb40df6889a89",
+        "size_bytes": 3228
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/test_contract_authority_provenance.py",
+        "sha256": "212845e2024c42b9887421d66e56cf0c711bb323a6a093a415c21cbee8c64ef7",
+        "size_bytes": 12381
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/test_contract_authority_sessions.py",
+        "sha256": "5231640c4eb3a1bf8082462d22a13cc090696e1b38fe3372d7cadf55ad1c3fa1",
+        "size_bytes": 34976
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/test_doc_lint.py",
+        "sha256": "032f5aadb2f258bab1adc047e05e28f7c961c1458bfedeae12daf2bfa72d4972",
+        "size_bytes": 100018
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/test_oss_release_scan.py",
+        "sha256": "22e5fa5fe62060833676ec19c2d5408c6eb72ea2bb7b0b2b2781ebb5fa01a06d",
+        "size_bytes": 54193
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/test_planveyor_bare_entrypoints.py",
+        "sha256": "bb5a0c396ade91da12f7ebe6ec095f8ff6a6920d9f8ee360983baaac52276c03",
+        "size_bytes": 196001
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/test_planveyor_init_capture.py",
+        "sha256": "e1b37ba733883097557c561c1b4796bb0164f1283a7f7d8fbac9a6fcb5405d18",
+        "size_bytes": 340136
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/test_planveyor_review_range_init.py",
+        "sha256": "bb4aaac04a228081b16959420610d2e38ef14af7e7d81d93c962fae4b27aa9d0",
+        "size_bytes": 130807
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/test_review_artifact_lint.py",
+        "sha256": "e3036abc9ddc4eb10dda0526dfd18c144a7ff5ffb660ecb364a768b7a5f73958",
+        "size_bytes": 257993
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/test_sibling_runbook.py",
+        "sha256": "a2a6621ade2d3601a74aef914b1921f67918e800efd745933fb047fde24140f6",
+        "size_bytes": 82310
+      }
+    ],
+    "schema_version": "review_target_snapshot.hash_basis.v2"
+  },
+  "plan": "docs/plans/261115_1110_provider_identifier_redaction.md",
+  "schema_version": "review_target_snapshot.v2",
+  "target": "BUNDLE=current bundle_sha256=5751d65c0dac378ae8e7ff81dac258625eb913f7221e6373c4f42de8e70a2218",
+  "target_paths": [
+    "SECURITY.md",
+    "SECURITY.ru.md",
+    "bin/planveyor",
+    "copier_template/docs/code_drafts/_template.md",
+    "copier_template/docs/plans/README.md",
+    "copier_template/docs/plans/_template.md",
+    "copier_template/docs/rollout_packets/_template.md",
+    "docs/code_drafts/261101_0052_ci_test_expectations_rebuild__code_draft.md",
+    "docs/code_drafts/261101_1252_ci_runtime_timing_diagnostics__code_draft.md",
+    "docs/code_drafts/261104_0314_ci_python_compat_subset__code_draft.md",
+    "docs/code_drafts/261105_0005_ci_reduce_duplicate_close_checks__code_draft.md",
+    "docs/code_drafts/261106_1456_ci_native_policy_witness_inventory__code_draft.md",
+    "docs/code_drafts/261106_2051_ci_s11_functional_witness__code_draft.md",
+    "docs/code_drafts/261108_1651_ci_fast_full_result_aggregation__code_draft.md",
+    "docs/code_drafts/261112_2300_manager_init_bootstrap_pointers__code_draft.md",
+    "docs/code_drafts/261113_2345_packet_template_drift__code_draft.md",
+    "docs/code_drafts/_template.md",
+    "docs/code_reviews/261101_0052_ci_test_expectations_rebuild.md",
+    "docs/code_reviews/261101_1252_ci_runtime_timing_diagnostics.md",
+    "docs/code_reviews/261104_0314_ci_python_compat_subset.md",
+    "docs/code_reviews/261105_0005_ci_reduce_duplicate_close_checks.md",
+    "docs/code_reviews/261106_1456_ci_native_policy_witness_inventory.md",
+    "docs/code_reviews/261106_2051_ci_s11_functional_witness.md",
+    "docs/code_reviews/261108_1651_ci_fast_full_result_aggregation.md",
+    "docs/code_reviews/assets/261101_0052_ci_test_expectations_rebuild/reviewer_code_risk_20261101011051Z.json",
+    "docs/code_reviews/assets/261101_1252_ci_runtime_timing_diagnostics/reviewer_code_risk_20261101T160418Z.json",
+    "docs/code_reviews/assets/261104_0314_ci_python_compat_subset/reviewer_code_risk_20261104T031325Z.json",
+    "docs/code_reviews/assets/261105_0005_ci_reduce_duplicate_close_checks/reviewer_code_risk_20261105T011052Z.json",
+    "docs/code_reviews/assets/261106_1456_ci_native_policy_witness_inventory/reviewer_code_risk_20261106T142507Z.json",
+    "docs/code_reviews/assets/261106_2051_ci_s11_functional_witness/reviewer_code_risk_20261106T212532Z.json",
+    "docs/code_reviews/assets/261108_1651_ci_fast_full_result_aggregation/reviewer_code_risk_20261108T171437Z.json",
+    "docs/contract_notices/261115_1110_provider_identifier_redaction.json",
+    "docs/plans/261101_0052_ci_test_expectations_rebuild.md",
+    "docs/plans/261101_1252_ci_runtime_timing_diagnostics.md",
+    "docs/plans/261104_0314_ci_python_compat_subset.md",
+    "docs/plans/261105_0005_ci_reduce_duplicate_close_checks.md",
+    "docs/plans/261106_1456_ci_native_policy_witness_inventory.md",
+    "docs/plans/261106_2051_ci_s11_functional_witness.md",
+    "docs/plans/261108_1651_ci_fast_full_result_aggregation.md",
+    "docs/plans/README.md",
+    "docs/plans/_template.md",
+    "docs/rollout_packets/_template.md",
+    "scripts/codex_session_context.py",
+    "scripts/oss_release_scan.py",
+    "scripts/review_range_scaffold_engine.py",
+    "scripts/test_codex_session_context.py",
+    "scripts/test_codex_session_stats.py",
+    "scripts/test_contract_authority_provenance.py",
+    "scripts/test_contract_authority_sessions.py",
+    "scripts/test_doc_lint.py",
+    "scripts/test_oss_release_scan.py",
+    "scripts/test_planveyor_bare_entrypoints.py",
+    "scripts/test_planveyor_init_capture.py",
+    "scripts/test_planveyor_review_range_init.py",
+    "scripts/test_review_artifact_lint.py",
+    "scripts/test_sibling_runbook.py"
+  ],
+  "target_snapshot": {
+    "bundle_sha256": "5751d65c0dac378ae8e7ff81dac258625eb913f7221e6373c4f42de8e70a2218",
+    "target": "BUNDLE=current"
+  }
+}
+}

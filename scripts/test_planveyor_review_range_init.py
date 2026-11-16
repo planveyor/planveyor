@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import ast
 import json
 import os
 from pathlib import Path
@@ -14,6 +15,7 @@ from textwrap import dedent
 import time
 from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -1101,6 +1103,198 @@ fi
                 check=False,
             )
             self.assertEqual(bundle.returncode, 0, bundle.stderr + bundle.stdout)
+
+    @staticmethod
+    def _privacy_value() -> str:
+        return "-".join(("f" * 8, "e" * 4, "4" + "d" * 3, "8" + "c" * 3, "b" * 12))
+
+    def _privacy_run(self, root: Path, base: str, head: str, *, present: bool = False,
+                     receipt: Path | None = None, parent_value: str | None = None) -> str:
+        environment = {k: v for k, v in os.environ.items()
+                       if not k.startswith(("CODEX_", "PLANVEYOR_", "_PLANVEYOR_", "ZCODE_"))
+                       and k not in {"ROLE", "RUN_RECEIPT_PATH"}}
+        environment.update(PLANVEYOR_ROOT=str(root), PYBIN=sys.executable, HOME=str(root / ".home"), ROLE="Coder")
+        if present:
+            environment.update(CODEX_THREAD_ID=self._privacy_value(),
+                               CODEX_PARENT_THREAD_ID=parent_value or ":".join(("synthetic", "parent", "handle")))
+            (root / ".planveyor.session.coder").write_text(self._privacy_value() + "\n")
+        if receipt is not None:
+            environment["RUN_RECEIPT_PATH"] = str(receipt)
+        previous = Path.cwd()
+        try:
+            os.chdir(root)
+            with mock.patch.dict(os.environ, environment, clear=True):
+                return review_range_engine.run(root_text=str(root), base_input=base, head_input=head,
+                    exclude_docs="0", force_new="0", timestamp="261115_0100", content_profile_id="default")
+        finally:
+            os.chdir(previous)
+
+    def _privacy_seed_section(self, text: str, heading: str) -> str:
+        value = self._privacy_value()
+        block = self._section_body(text, heading)
+        for label in ("Thread ID", "Parent thread ID", "Session SID"):
+            block = re.sub(r"(?m)^- " + re.escape(label) + r":.*$", f"- {label}: `{value}`", block)
+        for label, item in (("Relation", "manual-backfill"), ("Launch surface", "codex-desktop"),
+                            ("Captured from", "manual-owner"), ("Captured at", "2000-01-01T00:00:00Z")):
+            block = re.sub(r"(?m)^- " + re.escape(label) + r":.*$", f"- {label}: `{item}`", block)
+        return re.sub(r"(?ms)(^## " + re.escape(heading) + r"\n).*?(?=^## |\Z)",
+                      lambda m: m[1] + block.rstrip() + "\n\n", text)
+
+    def _privacy_assert_sections(self, plan: Path, draft: Path, *, present: bool) -> None:
+        for path, heading in ((plan, "Plan provenance / session context"), (draft, "Provenance / session context")):
+            section = self._section_body(path.read_text(), heading)
+            self.assertEqual(re.findall(r"(?m)^- (Thread ID|Parent thread ID|Session SID):", section),
+                             ["Thread ID", "Parent thread ID", "Session SID"])
+            self.assertTrue(self._privacy_value() not in section, "published provenance must mask identity")
+            self.assertTrue(":".join(("synthetic", "parent", "handle")) not in section,
+                            "published provenance must mask opaque identity")
+            if present:
+                for label in ("Thread ID", "Parent thread ID", "Session SID"):
+                    self.assertIn(f"- {label}: `<REDACTED>`", section)
+
+    def test_fresh_helper_provenance_is_masked_before_plan_to_draft_copy(self) -> None:
+        ordinary = self._privacy_value()
+        opaque = ":".join(("synthetic", "provider", "fixture", "value"))
+        inputs = (("ordinary", ordinary),
+                  ("marker-uuid", "N/A (why=receipt unavailable for " + ordinary + " unavailable)"),
+                  ("marker-opaque", "N/A (why=receipt unavailable for " + opaque + " unavailable)"))
+        for kind, value in inputs:
+            with self.subTest(identity_kind=kind), mock.patch.object(self, "_privacy_value", return_value=value):
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    root = Path(tmpdir)
+                    base, head = self._init_repo(root)
+                    shutil.copy2(REPO_ROOT / "scripts/codex_session_context.py", root / "scripts/codex_session_context.py")
+                    staged_safe = []
+                    original = review_range_engine._run_renderer
+                    def observe(source: str, args: tuple[str, ...], *, root: Path) -> None:
+                        if source == review_range_engine.DRAFT_RENDERER_SOURCE:
+                            section = self._section_body(Path(args[-3]).read_text(), "Plan provenance / session context")
+                            staged_safe.append(self._privacy_value() not in section and "<REDACTED>" in section)
+                        original(source, args, root=root)
+                    with mock.patch.object(review_range_engine, "_run_renderer", side_effect=observe):
+                        plan_ref = self._privacy_run(root, base, head, present=True, parent_value=value if kind != "ordinary" else None)
+                    plan, draft = self._generated_paths(root, plan_ref)
+                    self.assertEqual(len(staged_safe), 1)
+                    self.assertTrue(all(staged_safe), "helper Markdown must be safe before copy")
+                    self._privacy_assert_sections(plan, draft, present=True)
+                    self.assertIn("- Captured from: `env`", self._section_body(plan.read_text(), "Plan provenance / session context"))
+
+    def test_fallback_provenance_masks_present_values_and_preserves_metadata(self) -> None:
+        ordinary = self._privacy_value()
+        opaque = ":".join(("synthetic", "provider", "fixture", "value"))
+        inputs = (("ordinary", ordinary),
+                  ("marker-uuid", "N/A (why=receipt unavailable for " + ordinary + " unavailable)"),
+                  ("marker-opaque", "N/A (why=receipt unavailable for " + opaque + " unavailable)"))
+        for kind, value in inputs:
+            with self.subTest(identity_kind=kind), mock.patch.object(self, "_privacy_value", return_value=value):
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    root = Path(tmpdir)
+                    base, head = self._init_repo(root)
+                    self.assertFalse((root / "scripts/codex_session_context.py").exists())
+                    receipt = root / ".planveyor.run_receipt.privacy"
+                    receipt.write_text("thread_id=" + self._privacy_value() + "\nparent_thread_id=" +
+                                       (value if kind != "ordinary" else ":".join(("synthetic", "parent", "handle"))) + "\nlaunch_surface=codex_exec\n")
+                    (root / ".planveyor.session.coder").write_text(self._privacy_value() + "\n")
+                    plan_ref = self._privacy_run(root, base, head, receipt=receipt)
+                    plan, draft = self._generated_paths(root, plan_ref)
+                    self._privacy_assert_sections(plan, draft, present=True)
+                    section = self._section_body(plan.read_text(), "Plan provenance / session context")
+                    self.assertIn("- Captured from: `env`", section)
+                    self.assertIn("- Launch surface: `codex-cli`", section)
+                    renderer = next(node for node in ast.parse(review_range_engine.PLAN_RENDERER_SOURCE).body
+                                    if isinstance(node, ast.FunctionDef) and node.name == "_render_plan_provenance")
+                    namespace = {}
+                    exec(compile(ast.Module(body=[renderer], type_ignores=[]), "<embedded-provenance>", "exec"), namespace)
+                    context = {"relation": "created-here", "thread_id": value, "parent_thread_id": value,
+                               "session_sid": value, "launch_surface": "codex-cli", "captured_from": "env",
+                               "captured_at": "2026-11-15T01:00:00Z"}
+                    rendered = namespace["_render_plan_provenance"](context)
+                    self.assertTrue(value not in rendered, "embedded fallback must mask present marker-shaped identity")
+                    for label in ("Thread ID", "Parent thread ID", "Session SID"):
+                        self.assertIn(f"- {label}: `<REDACTED>`", rendered)
+                    for field, reason in (("thread_id", "helper returned no thread id"),
+                                          ("parent_thread_id", "helper returned no parent thread id"),
+                                          ("session_sid", "session key was not provided or .planveyor.session.<role> is missing")):
+                        context[field] = "N/A (why=" + reason + ")"
+                    genuine = namespace["_render_plan_provenance"](context)
+                    self.assertTrue(all(context[field] in genuine for field in ("thread_id", "parent_thread_id", "session_sid")))
+
+    def test_existing_plan_provenance_is_masked_after_preservation(self) -> None:
+        ordinary = self._privacy_value()
+        opaque = ":".join(("synthetic", "provider", "fixture", "value"))
+        inputs = (("ordinary", ordinary),
+                  ("marker-uuid", "N/A (why=receipt unavailable for " + ordinary + " unavailable)"),
+                  ("marker-opaque", "N/A (why=receipt unavailable for " + opaque + " unavailable)"))
+        for kind, value in inputs:
+            with self.subTest(identity_kind=kind), mock.patch.object(self, "_privacy_value", return_value=value):
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    root = Path(tmpdir)
+                    base, head = self._init_repo(root)
+                    plan_ref = self._privacy_run(root, base, head)
+                    plan, draft = self._generated_paths(root, plan_ref)
+                    other = self._section_body(draft.read_text(), "Provenance / session context")
+                    plan.write_text(self._privacy_seed_section(plan.read_text(), "Plan provenance / session context"))
+                    self._privacy_run(root, base, head)
+                    self._privacy_assert_sections(plan, draft, present=False)
+                    section = self._section_body(plan.read_text(), "Plan provenance / session context")
+                    for row in ("- Relation: `manual-backfill`", "- Launch surface: `codex-desktop`",
+                                "- Captured from: `manual-owner`", "- Captured at: `2000-01-01T00:00:00Z`"):
+                        self.assertIn(row, section)
+                    self.assertEqual(self._section_body(draft.read_text(), "Provenance / session context"), other)
+
+    def test_existing_draft_provenance_is_masked_after_preservation(self) -> None:
+        ordinary = self._privacy_value()
+        opaque = ":".join(("synthetic", "provider", "fixture", "value"))
+        inputs = (("ordinary", ordinary),
+                  ("marker-uuid", "N/A (why=receipt unavailable for " + ordinary + " unavailable)"),
+                  ("marker-opaque", "N/A (why=receipt unavailable for " + opaque + " unavailable)"))
+        for kind, value in inputs:
+            with self.subTest(identity_kind=kind), mock.patch.object(self, "_privacy_value", return_value=value):
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    root = Path(tmpdir)
+                    base, head = self._init_repo(root)
+                    plan_ref = self._privacy_run(root, base, head)
+                    plan, draft = self._generated_paths(root, plan_ref)
+                    other = self._section_body(plan.read_text(), "Plan provenance / session context")
+                    draft.write_text(self._privacy_seed_section(draft.read_text(), "Provenance / session context"))
+                    self._privacy_run(root, base, head)
+                    self._privacy_assert_sections(plan, draft, present=False)
+                    section = self._section_body(draft.read_text(), "Provenance / session context")
+                    for row in ("- Relation: `manual-backfill`", "- Launch surface: `codex-desktop`",
+                                "- Captured from: `manual-owner`", "- Captured at: `2000-01-01T00:00:00Z`"):
+                        self.assertIn(row, section)
+                    self.assertEqual(self._section_body(plan.read_text(), "Plan provenance / session context"), other)
+                    before = (plan.read_bytes(), draft.read_bytes())
+                    self._privacy_run(root, base, head)
+                    self.assertEqual((plan.read_bytes(), draft.read_bytes()), before)
+
+    def test_plan_to_draft_copy_masks_raw_stage_provenance(self) -> None:
+        ordinary = self._privacy_value()
+        opaque = ":".join(("synthetic", "provider", "fixture", "value"))
+        inputs = (("ordinary", ordinary),
+                  ("marker-uuid", "N/A (why=receipt unavailable for " + ordinary + " unavailable)"),
+                  ("marker-opaque", "N/A (why=receipt unavailable for " + opaque + " unavailable)"))
+        for kind, value in inputs:
+            with self.subTest(identity_kind=kind), mock.patch.object(self, "_privacy_value", return_value=value):
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    root = Path(tmpdir)
+                    base, head = self._init_repo(root)
+                    intercepted = []
+                    original = review_range_engine._run_renderer
+                    def inject(source: str, args: tuple[str, ...], *, root: Path) -> None:
+                        if source == review_range_engine.DRAFT_RENDERER_SOURCE:
+                            stage = Path(args[-3])
+                            stage.write_text(self._privacy_seed_section(stage.read_text(), "Plan provenance / session context"))
+                            intercepted.append(True)
+                        original(source, args, root=root)
+                    with mock.patch.object(review_range_engine, "_run_renderer", side_effect=inject):
+                        plan_ref = self._privacy_run(root, base, head)
+                    plan, draft = self._generated_paths(root, plan_ref)
+                    self.assertEqual(len(intercepted), 1)
+                    self._privacy_assert_sections(plan, draft, present=True)
+                    for path, heading in ((plan, "Plan provenance / session context"), (draft, "Provenance / session context")):
+                        section = self._section_body(path.read_text(), heading)
+                        self.assertIn("- Captured at: `2000-01-01T00:00:00Z`", section)
 
     def test_first_pass_stays_explicitly_first_pass(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

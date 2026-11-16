@@ -94,7 +94,30 @@ THIRD_PARTY_DUMP_PATTERNS = (
 THIRD_PARTY_SOURCE_RE = re.compile(r"(?:^|/)docs/reviews/sources(?:/|$)", re.I)
 LEGAL_ATTRIBUTION_RE = re.compile(r"(?i)^\s*(?:copyright(?:\s*\(?c\)?)?|license[ _-]?holder|licensor)\b")
 
+UUID_CORE = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+UUID_PATH_RE = re.compile(UUID_CORE, re.I | re.ASCII)
+
+
+def _provider_wrapped(pattern: str) -> str:
+    # Enumerate paired wrappers; optional character classes accept broken pairs.
+    return "(?:" + "|".join(re.escape(wrapper) + "(?:" + pattern + ")" + re.escape(wrapper)
+                           for wrapper in ("", "'", '"', "`", "*", "**", "_", "__")) + ")"
+
+
+PROVIDER_LABEL = (
+    r"Parent[ \t]+thread[ \t]+ID|Thread[ \t]+ID|Session[ \t]+SID|"
+    r"observed_thread_id|parent_thread_id|thread_id|session_sid|session_id|sid"
+)
+PROVIDER_IDENTIFIER_RE = re.compile(
+    r"(?<![A-Za-z0-9_-])(?:"
+    + _provider_wrapped(PROVIDER_LABEL) + r"(?![A-Za-z0-9_-])[ \t]*[:=][ \t]*"
+    + "|" + _provider_wrapped(r"SID|session|parent") + r"(?![A-Za-z0-9_-])[ \t]+)"
+    + _provider_wrapped(UUID_CORE) + r"(?![A-Za-z0-9_-])",
+    re.I | re.ASCII,
+)
+
 GENERIC_RULES: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("provider_identifier", PROVIDER_IDENTIFIER_RE),
     ("personal_path", PERSONAL_PATH_RE),
     ("github_token", GITHUB_TOKEN_RE),
     ("private_key", PRIVATE_KEY_RE),
@@ -854,7 +877,7 @@ def archive_inventory(root: Path, manifest: Path, scope: str) -> tuple[list[str]
 
 def _matches_for_path_redaction(rules: Sequence[MarkerRule]) -> tuple[re.Pattern[str], ...]:
     del rules
-    return tuple(pattern for _, pattern in GENERIC_RULES) + THIRD_PARTY_DUMP_PATTERNS
+    return tuple(pattern for _, pattern in GENERIC_RULES) + THIRD_PARTY_DUMP_PATTERNS + (UUID_PATH_RE,)
 
 
 def safe_path(rel: str, rules: Sequence[MarkerRule]) -> str:

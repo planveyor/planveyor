@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import asdict, replace
 import json
 import os
 from pathlib import Path
@@ -97,6 +97,29 @@ class AuthorityProvenanceTests(unittest.TestCase):
         with self.assertRaises(authority.ContractAuthorityError) as trace_error:
             trace._run_receipt_event(receipt, self.fixture.root)
         self.assertEqual(trace_error.exception.reason_code, "receipt_authority_root_mismatch")
+
+    def test_markdown_redaction_preserves_receipt_authority_observation(self) -> None:
+        value = "-".join(("f" * 8, "e" * 4, "4" + "d" * 3, "8" + "c" * 3, "b" * 12))
+        receipt = write(self.fixture.target_root, ".planveyor.run_receipt.privacy",
+                        "authority_context=" + json.dumps(self.envelope) + "\n")
+        args = provenance.parse_args([
+            "--root", str(self.fixture.target_root), "--run-receipt-path", str(receipt),
+            "--stats-script", str(self.fixture.target_root / "absent_stats.py"),
+        ])
+        with mock.patch.dict(os.environ, {}, clear=True), mock.patch.object(
+            authority, "resolve_top_level_context", side_effect=AssertionError("passive read")
+        ), mock.patch.object(authority, "validate_before_effect", side_effect=AssertionError("passive read")):
+            context = replace(provenance.collect_context(args), thread_id=value,
+                              parent_thread_id=value, session_sid=value)
+        self.assertEqual(context.authority_context, self.envelope)
+        self.assertEqual(json.loads(json.dumps(asdict(context)))["authority_context"], self.envelope)
+        self.assertTrue(asdict(context)["session_sid"] == value)
+        self.assertTrue(f"thread_id={value}" in provenance.render_kv(context))
+        self.assertIn("authority_context=", provenance.render_kv(context))
+        markdown = provenance.render_markdown(context, section="plan")
+        self.assertTrue(value not in markdown, "authority observation must not publish private identity")
+        self.assertIn("- Thread ID: `<REDACTED>`", markdown)
+        self.assertIn(f"- Contract authority generation: `{self.envelope['generation_sha256']}`", markdown)
 
     def test_execution_receipt_validates_embedded_root_without_current_bytes(self) -> None:
         root = self.fixture.target_root

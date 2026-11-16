@@ -7,7 +7,7 @@
   "profile": "unknown",
   "model": "unknown",
   "reasoning_effort": "unknown",
-  "thread_id": "01a19403-8df0-7ba1-9bfb-1f7cee20a97c",
+  "thread_id": "<REDACTED>",
   "prompt_file": "docs/tools/prompts/reviewer_status_driven.md",
   "target_ref": "BUNDLE=current",
   "coverage_domains": [

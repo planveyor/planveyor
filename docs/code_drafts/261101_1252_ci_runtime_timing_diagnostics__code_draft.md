@@ -35,7 +35,7 @@
 ## Provenance / session context
 - Source plan provenance: исходный manual-owner carrier плана сохранён; ниже current helper-backed Planner context при финализации existing seed.
 - Relation: `created-here`
-- Thread ID: `01a19401-95ad-7f92-a530-cfe67758df66`
+- Thread ID: `<REDACTED>`
 - Parent thread ID: `N/A (why=not exposed by env, wrapper receipts, or session stats)`
 - Session SID: `N/A (why=.planveyor.session.planner is missing or empty)`
 - Launch surface: `unknown (why=no env, wrapper receipt, or session stats origin identified the launch surface)`

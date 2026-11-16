@@ -22,7 +22,7 @@
 - No findings reason: helper-selected current carrier и его immutable support самостоятельно прочитаны finalizer-ом. Risk проверил сохранение strict identity, alias/foreign-file controls, обе timezone, прежние assertions, authority budgets и cleanup; current source-bound Coder proof прочитан независимо, новый behavioral rerun не заявлен.
 - Source refs: `scripts/test_sibling_runbook.py:661`, `scripts/test_sibling_runbook.py:755`, `scripts/test_planveyor_bare_entrypoints.py:667`, `scripts/test_planveyor_bare_entrypoints.py:705`, `docs/plans/261101_0052_ci_test_expectations_rebuild.md::Evidence`.
 - Support: `docs/code_reviews/assets/261101_0052_ci_test_expectations_rebuild/reviewer_code_risk_20261101011051Z.json`.
-- Support SHA-256: `d186c32f02eb43e31c7ca7e2ad63eda7ff183ccd628cc5f4565abaf49505065c`.
+- Support SHA-256: `29d047a60d7fc6c81834d5bc1cde84fb9880ac714fad95080288bf20cb042636`.
 
 ## reviewer_code_contracts
 - Lane status: complete
@@ -30,7 +30,7 @@
 - run_id: reviewer_code_contracts_20261101011800Z
 - runner_id: codex-native-collab
 - session_key: /root/reviewer_code_contracts_sol_xhigh_v2
-- thread_id: 01a19404-e037-78b0-ba01-bc4b39c5a18f
+- thread_id: <REDACTED>
 - sid: unknown
 - profile: unknown
 - model: unknown

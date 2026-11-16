@@ -13,7 +13,7 @@
 - run_id: reviewer_code_risk_20261108T171437Z
 - runner_id: codex
 - session_key: reviewer_code_risk
-- sid: 01a1b0b4-0c54-76f3-95a5-2cf123a180bb
+- sid: <REDACTED>
 - profile: reviewer_code_risk
 - model: gpt-6.1-sol
 - reasoning_effort: ultra
@@ -21,7 +21,7 @@
 - Coverage domains: `correctness`, `tests quality`, `security/privacy`, `subprocess/timeouts`, `races/locks/atomicity`, `data/migrations`, `performance`, `observability`, `integrations`, `supply chain`, `failure semantics`.
 - Uses plan lane-run artifact: `docs/plans/261108_1651_ci_fast_full_result_aggregation.md#Evidence`, helper-selected run выше.
 - Explicit support asset: `docs/code_reviews/assets/261108_1651_ci_fast_full_result_aggregation/reviewer_code_risk_20261108T171437Z.json`.
-- full_payload_sha256: 5f314c4ece23b211900300fb5670bd018d24e5c443cae2d8063bf96e64720370
+- full_payload_sha256: ba4914bc343483a0dad28664ad4a400fabbba544d8ca16fd37ddd28e709022ab
 - Findings: отсутствуют.
 - No findings reason: selected compact block и immutable support прочитаны независимо; native support preflight выбранного run и fresh producer подтвердили exact target parity. Risk вывод относится к bounded local source/4+2 proof; Contracts не заменяет его пересказом Manager.
 
@@ -31,7 +31,7 @@
 - run_id: reviewer_code_contracts_20261108T173418Z
 - runner_id: codex
 - session_key: reviewer_code_contracts
-- sid: 01a1b0b4-5e5c-7b51-ba01-8c9e77203271
+- sid: <REDACTED>
 - profile: reviewer_code_contracts
 - model: gpt-6.1-sol
 - reasoning_effort: ultra
@@ -111,7 +111,7 @@ Explicit no-op reason: `retrieval_only_file_discovery`. Literal declared sources
 
 Вердикт: принято.
 
-- [2026-11-08 17:58 UTC] Принят ограниченный semantic результат шести implementation targets для `BUNDLE=current bundle_sha256=908130601d97f395bb2a76442716b5d504b31a601368e02f9ad02cac7393a7b0`. Собственные fresh native producer/scope/selector и shared review validator подтверждают current-green sole review, selected Risk run `reviewer_code_risk_20261108T171437Z`/line615 и immutable support SHA256 `5f314c4ece23b211900300fb5670bd018d24e5c443cae2d8063bf96e64720370`. Findings, требующих source fix или смены scope, не установлено.
+- [2026-11-08 17:58 UTC] Принят ограниченный semantic результат шести implementation targets для `BUNDLE=current bundle_sha256=908130601d97f395bb2a76442716b5d504b31a601368e02f9ad02cac7393a7b0`. Собственные fresh native producer/scope/selector и shared review validator подтверждают current-green sole review, selected Risk run `reviewer_code_risk_20261108T171437Z`/line615 и immutable support SHA256 `ba4914bc343483a0dad28664ad4a400fabbba544d8ca16fd37ddd28e709022ab`. Findings, требующих source fix или смены scope, не установлено.
 - Независимо проверены source policy16/9/1+29 и §7 map, discovery→full partition→composition до selection, сохранение actual instances/order/hooks, strict worker и summary. Summary получает expected context отдельно от reports, сверяет ordered actual IDs и trusted expected SHA, различает full union/fast union/compat. Missing report, s02 с s01 IDs, equal wrong HEADs, present-red host и failed/skipped/cancelled needs не становятся green.
 - Workflow/source boundary согласован: четыре metadata commands once, отказ каждой disabling mutation, actual checkout `github.sha`, current-attempt immutable artifact transport, always required summary и separate latest-wins fast/unique-run full concurrency. Bilingual runbooks синхронны. Hosted setup, queue/cancellation, actual release-SHA full run и время остаются будущей квалификацией; local proof этого не доказывает.
 - Собственный read-only audit сохранил old manifest raw bytes после удаления только A/B suffix, old runner/selftest helpers AST,10 old test IDs и объявленные protected bytes/modes; ровно12 новых narrow IDs. Current six-source hashes совпали с raw Coder и обеими review bindings. Проверены сохранённые4 whole-module processes по22/OK и2 true checks:3540/core16/compat9/A142/B1510, все child/stdouttee/stderrtee/final=0/0/0/0. Source/test imports, bodies и discovery в Architect не запускались.

@@ -14,7 +14,7 @@
 - run_id: reviewer_code_risk_20261104T031325Z
 - runner_id: codex
 - session_key: reviewer_code_risk
-- sid: 01a1a403-3d4b-7252-b2d0-14d0ba318323
+- sid: <REDACTED>
 - profile: unknown
 - model: gpt-6.1-sol
 - reasoning_effort: ultra
@@ -32,8 +32,8 @@
 - run_id: reviewer_code_contracts_20261104T032423Z
 - runner_id: codex
 - session_key: reviewer_code_contracts
-- sid: 01a1a406-3e8f-7483-ac37-d43357c3cac7
-- parent_thread_id: 01a193fb-f568-73e3-ab81-a731ce78ee34
+- sid: <REDACTED>
+- parent_thread_id: <REDACTED>
 - profile: unknown
 - model: gpt-6.1-sol
 - reasoning_effort: ultra
@@ -119,7 +119,7 @@ Current full partition остаётся exact-once до `validate_subsets` и `r
 
 | Carrier | Literal repo ref | SHA-256 |
 | --- | --- | --- |
-| [Полный current risk support](assets/261104_0314_ci_python_compat_subset/reviewer_code_risk_20261104T031325Z.json) | `docs/code_reviews/assets/261104_0314_ci_python_compat_subset/reviewer_code_risk_20261104T031325Z.json` | `022e894a368c026da8f4c62f1850d2f3759a75707db4d767b728c9909159996f` |
+| [Полный current risk support](assets/261104_0314_ci_python_compat_subset/reviewer_code_risk_20261104T031325Z.json) | `docs/code_reviews/assets/261104_0314_ci_python_compat_subset/reviewer_code_risk_20261104T031325Z.json` | `477b0fe5d71bac8d9bf839e6e273f6de2e582358325ef2149a1391894ac63686` |
 | [Python3.10 report](assets/261104_0314_ci_python_compat_subset/compat310_python310_20261104T031325Z.json) | `docs/code_reviews/assets/261104_0314_ci_python_compat_subset/compat310_python310_20261104T031325Z.json` | `003019765c495fcc9c659d4092ddfd971c4d2e16f20f7e6fa76a1b7171049af0` |
 | [Python3.10 events](assets/261104_0314_ci_python_compat_subset/compat310_python310_20261104T031325Z.json.events.jsonl) | `docs/code_reviews/assets/261104_0314_ci_python_compat_subset/compat310_python310_20261104T031325Z.json.events.jsonl` | `058bbecf25f4fdb7a1a62431325c967d60278474e8c44c3ebf54a8b096e33457` |
 | [Python3.12 report](assets/261104_0314_ci_python_compat_subset/compat310_python312_20261104T031325Z.json) | `docs/code_reviews/assets/261104_0314_ci_python_compat_subset/compat310_python312_20261104T031325Z.json` | `2afdff0ab87c3274caeb1611601cc083fb876173c0f865713960f8eaade80940` |

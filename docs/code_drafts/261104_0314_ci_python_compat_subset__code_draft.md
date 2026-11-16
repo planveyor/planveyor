@@ -65,9 +65,9 @@
 ## Provenance / session context
 - Source plan provenance: `reuse PLAN_PATH carrier unless this draft is created/imported/backfilled separately`
 - Relation: `continued-here`
-- Thread ID: `01a1a3fe-aba4-7113-9712-75d1e2a05b74`
-- Parent thread ID: `01a193fb-f568-73e3-ab81-a731ce78ee34`
-- Session SID: `01a1a3fe-aba4-7113-9712-75d1e2a05b74`
+- Thread ID: `<REDACTED>`
+- Parent thread ID: `<REDACTED>`
+- Session SID: `<REDACTED>`
 - Launch surface: `manager-collab`
 - Captured from: `session-stats`
 - Captured at: `2026-11-04T01:21:33Z`
