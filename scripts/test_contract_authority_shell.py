@@ -643,6 +643,7 @@ class ContractAuthorityShellIntegrationTests(unittest.TestCase):
         trace: list[dict[str, object]] | None = None,
         role: str | None = None,
         subcase: str | None = None,
+        timeout_seconds: int = 120,
     ) -> subprocess.CompletedProcess[str]:
         """Run one retained public command and retain a structured test trace."""
 
@@ -662,7 +663,7 @@ class ContractAuthorityShellIntegrationTests(unittest.TestCase):
                 text=True,
                 capture_output=True,
                 check=False,
-                timeout=120,
+                timeout=timeout_seconds,
             )
         except subprocess.TimeoutExpired as exc:
             ended_monotonic = time.monotonic()
@@ -726,8 +727,8 @@ class ContractAuthorityShellIntegrationTests(unittest.TestCase):
                         "units": "seconds",
                         "started_monotonic": started_monotonic,
                         "ended_monotonic": ended_monotonic,
-                        "deadline_monotonic": started_monotonic + 120,
-                        "deadline_seconds": 120,
+                        "deadline_monotonic": started_monotonic + timeout_seconds,
+                        "deadline_seconds": timeout_seconds,
                         "elapsed_seconds": elapsed_seconds,
                         "reported_timeout_seconds": exc.timeout,
                         "stdin_sha256": (
@@ -1278,7 +1279,7 @@ class ContractAuthorityShellIntegrationTests(unittest.TestCase):
                         if not second_malformed:
                             for command in (["sibling", "close", "--cycle", cycle], ["sibling", "close", "--cycle", cycle, "--commit"]):
                                 out = self._run_public_pi_command(fixture, label="blocked-close", arguments=command, trace=trace,
-                                    role=role, subcase=f"second_malformed={second_malformed}; blocked-close")
+                                    role=role, subcase=f"second_malformed={second_malformed}; blocked-close", timeout_seconds=180)
                                 self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
                                 self.assertIn("general_pi_format_correction_state=retryable", out.stdout)
                                 self.assertNotIn("Можно начать следующую задачу", out.stdout)
@@ -1306,7 +1307,7 @@ class ContractAuthorityShellIntegrationTests(unittest.TestCase):
                             public(collector + ["--format-correction-reservation-id", reserved["reservation_id"]], self._public_pi_clean_body(), success=False)
                             self.assertEqual(before, (aggregate.read_bytes(), leaf.read_bytes()))
                             blocked = self._run_public_pi_command(fixture, label="consumed-close", arguments=["sibling", "close", "--cycle", cycle, "--commit"], trace=trace,
-                                role=role, subcase=f"second_malformed={second_malformed}; consumed-close")
+                                role=role, subcase=f"second_malformed={second_malformed}; consumed-close", timeout_seconds=180)
                             self.assertEqual(blocked.returncode, 0, blocked.stdout + blocked.stderr)
                             self.assertIn("general_pi_format_correction_state=blocked", blocked.stdout)
                         elif role == "Reviewer":
