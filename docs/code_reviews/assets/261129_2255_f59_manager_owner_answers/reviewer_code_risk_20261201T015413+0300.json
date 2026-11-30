@@ -1,0 +1,413 @@
+{
+  "run_id": "reviewer_code_risk-20261201T015413+0300",
+  "lane_id": "reviewer_code_risk",
+  "runner_id": "codex",
+  "session_key": "reviewer_code_risk_sol_xhigh_v2",
+  "sid": "N/A (why=SID native collab role не предоставлен)",
+  "profile": "unknown (why=REVIEWER_PROFILE не предоставлен)",
+  "model": "gpt-6.1-sol",
+  "reasoning_effort": "ultra",
+  "prompt_file": "docs/tools/prompts/reviewer_status_driven.md",
+  "target_ref": "BUNDLE=current",
+  "coverage_domains": [
+    "correctness",
+    "tests quality",
+    "security/privacy",
+    "subprocess/timeouts",
+    "races/locks/atomicity",
+    "observability",
+    "integrations",
+    "failure semantics"
+  ],
+  "findings": [],
+  "lane_status": "no_findings",
+  "no_findings_reason": "В текущем 18-target diff существенных дефектов risk domains не обнаружено. Независимые OwnerAnswerTests 12/12 и два prompt selectors прошли; C1 mutation witnesses, 20 source SHA/modes, семь asset hashes, 12 raw test logs и обе canonical CMD/TUI цепочки сверены с первичными файлами.",
+  "limits": [
+    "Live CMD/TUI и долгие public/native suites повторно не запускались: проверены сохранённые raw outcomes и lineage тех же product bytes.",
+    "Bounded C1 proof не доказывает hostile mutation private namespace/inode, power-loss durability или unbounded concurrency; automatic retained-state recovery вне scope.",
+    "Шифрованные child message bodies не реконструировались; доступны actual tool target/type/thread/time и child execution trace.",
+    "Модель/effort указаны по конфигурации этой role; отдельный observable provider model и collab SID не предоставлены. Финальный contracts verdict и status принадлежат следующей lane."
+  ],
+  "written_at": "2026-11-30T22:54:13Z",
+  "current": true,
+  "schema_version": "reviewer_code_risk_support.v1",
+  "source_refs": [
+    "docs/plans/261129_2255_f59_manager_owner_answers.md",
+    "docs/code_drafts/261129_2255_f59_manager_owner_answers__code_draft.md",
+    "scripts/sibling_runbook.py",
+    "scripts/planveyor.zsh",
+    "scripts/planveyor/role_runtime.zsh",
+    "scripts/test_sibling_runbook.py",
+    "scripts/test_manager_custom_pipeline_prompt_contract.py",
+    "docs/tools/prompts/manager_collab_pipeline.md",
+    "docs/code_reviews/assets/261129_2255_f59_manager_owner_answers/proof-manifest.json"
+  ],
+  "delta": "Проверены bound Owner writer/read/ack, shared guard, same-filesystem claim, post-claim identity/hash verification, private-only success unlink, retained failure/restore-link, existing non-Architect consumers, CMD/TUI transport и synthetic/live evidence boundary.",
+  "outcome": "Risk lane завершена без findings; current target получен штатным producer. Top-level Status и primary review не менялись.",
+  "commands_run": [
+    {
+      "command": "\"$PLANVEYOR_RUNTIME_ROOT/bin/planveyor\" --project \"$PWD\" planveyor_plan_lint docs/plans/261129_2255_f59_manager_owner_answers.md",
+      "rc": 0
+    },
+    {
+      "command": "\"$PLANVEYOR_RUNTIME_ROOT/bin/planveyor\" --project \"$PWD\" planveyor_plan_bundle --scope-check docs/plans/261129_2255_f59_manager_owner_answers.md",
+      "rc": 0,
+      "scope_ok": true
+    },
+    {
+      "command": "python3 -B scripts/test_sibling_runbook.py OwnerAnswerTests -v",
+      "rc": 0,
+      "tests": 12,
+      "seconds": 0.811,
+      "result": "OK; actual C1 normal/mutation/retention witnesses выполнены"
+    },
+    {
+      "command": "python3 -B scripts/test_manager_custom_pipeline_prompt_contract.py ManagerCustomPipelinePromptContractTest.test_collab_manager_names_oracle_owner_qna_fields ManagerCustomPipelinePromptContractTest.test_native_cold_explicit_plan_path_wins_over_cached_pointer -v",
+      "rc": 0,
+      "tests": 2,
+      "seconds": 0.002
+    },
+    {
+      "command": "python3 -B scripts/i18n_pairs.py check --strict",
+      "rc": 0
+    },
+    {
+      "command": "/bin/zsh -n scripts/planveyor.zsh",
+      "rc": 0
+    },
+    {
+      "command": "/bin/zsh -n scripts/planveyor/role_runtime.zsh",
+      "rc": 0
+    },
+    {
+      "command": "git diff HEAD --check -- 'copier_template/.agents/skills/planveyor-plan-draft/SKILL.md' 'copier_template/docs/README.md.jinja' 'copier_template/docs/tools/prompts/manager_collab_pipeline.md' 'docs/contract_notices/261129_2255_f59_manager_owner_answers.json' 'docs/guides/launch-and-role-modes.md' 'docs/guides/launch-and-role-modes.ru.md' 'docs/guides/learn/sibling-lifecycle.md' 'docs/guides/learn/sibling-lifecycle.ru.md' 'docs/guides/stack-sibling.md' 'docs/guides/stack-sibling.ru.md' 'docs/tools/prompts/manager_collab_pipeline.md' 'scripts/planveyor.zsh' 'scripts/planveyor/role_runtime.zsh' 'scripts/sibling_runbook.py' 'scripts/test_manager_custom_pipeline_prompt_contract.py' 'scripts/test_sibling_contract_docs.py' 'scripts/test_sibling_runbook.py' 'skills/planveyor-plan-draft/SKILL.md'",
+      "rc": 0
+    },
+    {
+      "command": "\"$PLANVEYOR_RUNTIME_ROOT/bin/planveyor\" --project \"$PWD\" planveyor_review_target_snapshot docs/plans/261129_2255_f59_manager_owner_answers.md --current-bundle",
+      "rc": 0
+    }
+  ],
+  "evidence_checks": {
+    "source_and_candidate": {
+      "candidate_commit": "36c3330c7662857fe1556d1058c1d0a46820c351",
+      "candidate_clean": true,
+      "source_hashes_modes_verified": 20,
+      "asset_hashes_verified": 7,
+      "raw_test_log_hashes_verified": 12,
+      "tui_raw_hashes_verified": 10,
+      "journal_and_first_snapshot_hashes_matched": true
+    },
+    "notice_and_parity": {
+      "five_key_notice_validate_notice": "OK",
+      "manager_prompt_byte_parity": true,
+      "skill_byte_parity": true
+    },
+    "cmd": {
+      "refs": [
+        ".tmp/f59-proof/raw/cmd-q101-before.state.json",
+        ".tmp/f59-proof/raw/cmd-q101-canonical-before-ack.state.json",
+        ".tmp/f59-proof/raw/cmd-first-draft.state.json",
+        ".tmp/f59-proof/raw/cmd-all.tool-calls.json",
+        ".tmp/f59-proof/raw/cmd-all.subagent-activities.json"
+      ],
+      "same_captured_identity_and_bytes_before_ack": true,
+      "q101_count": 1,
+      "q102_count": 1,
+      "first_snapshot_status": "Architect draft",
+      "qna": "clean",
+      "pending_after_ack": false,
+      "custody_after_ack": false,
+      "distinct_architect_threads": 1
+    },
+    "tui": {
+      "refs": [
+        ".tmp/f59-proof/raw/tui-q101-before.state.json",
+        ".tmp/f59-proof/raw/tui-q101-canonical-observed.state.json",
+        ".tmp/f59-proof/raw/tui-first-draft.state.json",
+        ".tmp/f59-proof/raw/tui-after-ack.state.json",
+        ".tmp/f59-proof/raw/tui-all.tool-calls.json",
+        ".tmp/f59-proof/raw/tui-all.subagent-activities.json",
+        ".tmp/f59-proof/raw/tui-architect.tool-calls.json"
+      ],
+      "same_captured_identity_and_bytes_before_ack": true,
+      "q101_count": 1,
+      "q102_count": 1,
+      "first_snapshot_status": "Architect draft",
+      "pending_at_first_snapshot": true,
+      "pending_after_ack": false,
+      "custody_after_ack": false,
+      "same_first_and_after_ack_plan_sha256": true,
+      "distinct_architect_threads": 1,
+      "read_only_censor_prompt_context": 1,
+      "censor_execution": 0
+    },
+    "dispatch": {
+      "business_targets": "только Architect; отдельный read-only bootstrap support завершён до business windows",
+      "encrypted_body_limit": true
+    },
+    "historical_failures": "Native combined rc1 сохранён; affected selector rc0 проверен по raw SHA. Historical provenance failure и Owner-authorized tag-only correction сохранены как history, не подменяют risk proof."
+  },
+  "evidence_correction": {
+    "supersedes_run": "reviewer_code_risk-20261201T015133+0300",
+    "reason": "В первом support exact whitespace command был сокращён placeholder-ом, а один zsh -n invocation проверял только первый script. Здесь записан actual literal 18-path command и два отдельных завершённых syntax checks; substantive findings/target не изменились.",
+    "previous_payload_ref": "docs/code_reviews/assets/261129_2255_f59_manager_owner_answers/reviewer_code_risk_20261201T015133+0300.json",
+    "previous_payload_sha256": "7617ade8f7da06018219aa9914e0224f44fa43e66bcc821ebe7b6fad30ba8fe4"
+  },
+  "target_snapshot": {
+  "bundle_sha256": "495129a02359418494b54991ebaea4acd94c8e02dda9047f7507fc331075f945",
+  "code_draft": "docs/code_drafts/261129_2255_f59_manager_owner_answers__code_draft.md",
+  "files": [
+    {
+      "git_mode": "100644",
+      "path": "copier_template/.agents/skills/planveyor-plan-draft/SKILL.md",
+      "sha256": "3ab871345e50977badd00cdd8d1b18c8940dcf316bbf7aca04b8c9a41539e0f8",
+      "size_bytes": 13724
+    },
+    {
+      "git_mode": "100644",
+      "path": "copier_template/docs/README.md.jinja",
+      "sha256": "1bcfbccf81c0b322d691034febe009ab5abaaa52268fa370f5c259c9f9237da1",
+      "size_bytes": 14708
+    },
+    {
+      "git_mode": "100644",
+      "path": "copier_template/docs/tools/prompts/manager_collab_pipeline.md",
+      "sha256": "e49e4dfe465d4d46d1e2a431b2fdd303fc42f5a01c44998b5ee303a6468b51ee",
+      "size_bytes": 173684
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/contract_notices/261129_2255_f59_manager_owner_answers.json",
+      "sha256": "357c806ccc018556999bc7a3bb2ba6f7f91bb56dac44839c7eb4286c4248ef15",
+      "size_bytes": 2918
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/guides/launch-and-role-modes.md",
+      "sha256": "30a87f3dad783611dcd1adb290926a632609e46f81184aa8fbaae0d163c8c4ea",
+      "size_bytes": 31170
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/guides/launch-and-role-modes.ru.md",
+      "sha256": "766fee7183eddcc50f8fc910bd6c08c2fe7ad68e1ae633ee2a47a897d8497ad4",
+      "size_bytes": 47424
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/guides/learn/sibling-lifecycle.md",
+      "sha256": "da8419318b539d186c295a52f7d56157c868227aacb12171a1dc9932679b52a4",
+      "size_bytes": 21753
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/guides/learn/sibling-lifecycle.ru.md",
+      "sha256": "79dc903971f6f2808c8e3b2c1ac3f5285cb528080556ddaa3aa63cd7170f434b",
+      "size_bytes": 31097
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/guides/stack-sibling.md",
+      "sha256": "bf6069e960ab77f0ceefa68dd6f09c496002d673403d0d0254f83a1dce249f79",
+      "size_bytes": 60663
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/guides/stack-sibling.ru.md",
+      "sha256": "b4b751865434219dda791775c01eb8a81edb3b9444475e7e4d32d1127084d106",
+      "size_bytes": 91215
+    },
+    {
+      "git_mode": "100644",
+      "path": "docs/tools/prompts/manager_collab_pipeline.md",
+      "sha256": "e49e4dfe465d4d46d1e2a431b2fdd303fc42f5a01c44998b5ee303a6468b51ee",
+      "size_bytes": 173684
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/planveyor.zsh",
+      "sha256": "b25f9fffde7b2bd6de2a222d31afc772d7e91582ea34abe971df0f0d5dd9f977",
+      "size_bytes": 825465
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/planveyor/role_runtime.zsh",
+      "sha256": "ddee0a1af1deb7fafe17d2858cb051285392aa6e1d182ce9740ea866fbc986d0",
+      "size_bytes": 328792
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/sibling_runbook.py",
+      "sha256": "aee431f5e312398f8e780a58157e5b18949eecbf5d3fc67889aa8b7f6e2d43c5",
+      "size_bytes": 48545
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/test_manager_custom_pipeline_prompt_contract.py",
+      "sha256": "b683ee545a33dd5b88456a07193b63925fb7345684998b94de3f6cef4fdf45ad",
+      "size_bytes": 191260
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/test_sibling_contract_docs.py",
+      "sha256": "923d4a55db1da430c7d2ef954eeb46b1671fca4627f09b698f2f0108b38c4578",
+      "size_bytes": 65853
+    },
+    {
+      "git_mode": "100644",
+      "path": "scripts/test_sibling_runbook.py",
+      "sha256": "4212a8a3c69971e1d536b789d5dd11d7334820fc5d178129cdfed84396df645a",
+      "size_bytes": 109759
+    },
+    {
+      "git_mode": "100644",
+      "path": "skills/planveyor-plan-draft/SKILL.md",
+      "sha256": "3ab871345e50977badd00cdd8d1b18c8940dcf316bbf7aca04b8c9a41539e0f8",
+      "size_bytes": 13724
+    }
+  ],
+  "hash_basis": "sha256 over canonical JSON (ensure_ascii=False, sort_keys=True, separators=(',', ':')) of hash_basis_payload; targets come from the primary code_draft_meta.targets, are normalized to repo-relative POSIX paths, sorted by path, and each file authenticates its bytes plus normalized git_mode (100755 iff the owner-execute bit is set, otherwise 100644)",
+  "hash_basis_payload": {
+    "algorithm": "sha256",
+    "files": [
+      {
+        "git_mode": "100644",
+        "path": "copier_template/.agents/skills/planveyor-plan-draft/SKILL.md",
+        "sha256": "3ab871345e50977badd00cdd8d1b18c8940dcf316bbf7aca04b8c9a41539e0f8",
+        "size_bytes": 13724
+      },
+      {
+        "git_mode": "100644",
+        "path": "copier_template/docs/README.md.jinja",
+        "sha256": "1bcfbccf81c0b322d691034febe009ab5abaaa52268fa370f5c259c9f9237da1",
+        "size_bytes": 14708
+      },
+      {
+        "git_mode": "100644",
+        "path": "copier_template/docs/tools/prompts/manager_collab_pipeline.md",
+        "sha256": "e49e4dfe465d4d46d1e2a431b2fdd303fc42f5a01c44998b5ee303a6468b51ee",
+        "size_bytes": 173684
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/contract_notices/261129_2255_f59_manager_owner_answers.json",
+        "sha256": "357c806ccc018556999bc7a3bb2ba6f7f91bb56dac44839c7eb4286c4248ef15",
+        "size_bytes": 2918
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/guides/launch-and-role-modes.md",
+        "sha256": "30a87f3dad783611dcd1adb290926a632609e46f81184aa8fbaae0d163c8c4ea",
+        "size_bytes": 31170
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/guides/launch-and-role-modes.ru.md",
+        "sha256": "766fee7183eddcc50f8fc910bd6c08c2fe7ad68e1ae633ee2a47a897d8497ad4",
+        "size_bytes": 47424
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/guides/learn/sibling-lifecycle.md",
+        "sha256": "da8419318b539d186c295a52f7d56157c868227aacb12171a1dc9932679b52a4",
+        "size_bytes": 21753
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/guides/learn/sibling-lifecycle.ru.md",
+        "sha256": "79dc903971f6f2808c8e3b2c1ac3f5285cb528080556ddaa3aa63cd7170f434b",
+        "size_bytes": 31097
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/guides/stack-sibling.md",
+        "sha256": "bf6069e960ab77f0ceefa68dd6f09c496002d673403d0d0254f83a1dce249f79",
+        "size_bytes": 60663
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/guides/stack-sibling.ru.md",
+        "sha256": "b4b751865434219dda791775c01eb8a81edb3b9444475e7e4d32d1127084d106",
+        "size_bytes": 91215
+      },
+      {
+        "git_mode": "100644",
+        "path": "docs/tools/prompts/manager_collab_pipeline.md",
+        "sha256": "e49e4dfe465d4d46d1e2a431b2fdd303fc42f5a01c44998b5ee303a6468b51ee",
+        "size_bytes": 173684
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/planveyor.zsh",
+        "sha256": "b25f9fffde7b2bd6de2a222d31afc772d7e91582ea34abe971df0f0d5dd9f977",
+        "size_bytes": 825465
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/planveyor/role_runtime.zsh",
+        "sha256": "ddee0a1af1deb7fafe17d2858cb051285392aa6e1d182ce9740ea866fbc986d0",
+        "size_bytes": 328792
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/sibling_runbook.py",
+        "sha256": "aee431f5e312398f8e780a58157e5b18949eecbf5d3fc67889aa8b7f6e2d43c5",
+        "size_bytes": 48545
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/test_manager_custom_pipeline_prompt_contract.py",
+        "sha256": "b683ee545a33dd5b88456a07193b63925fb7345684998b94de3f6cef4fdf45ad",
+        "size_bytes": 191260
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/test_sibling_contract_docs.py",
+        "sha256": "923d4a55db1da430c7d2ef954eeb46b1671fca4627f09b698f2f0108b38c4578",
+        "size_bytes": 65853
+      },
+      {
+        "git_mode": "100644",
+        "path": "scripts/test_sibling_runbook.py",
+        "sha256": "4212a8a3c69971e1d536b789d5dd11d7334820fc5d178129cdfed84396df645a",
+        "size_bytes": 109759
+      },
+      {
+        "git_mode": "100644",
+        "path": "skills/planveyor-plan-draft/SKILL.md",
+        "sha256": "3ab871345e50977badd00cdd8d1b18c8940dcf316bbf7aca04b8c9a41539e0f8",
+        "size_bytes": 13724
+      }
+    ],
+    "schema_version": "review_target_snapshot.hash_basis.v2"
+  },
+  "plan": "docs/plans/261129_2255_f59_manager_owner_answers.md",
+  "schema_version": "review_target_snapshot.v2",
+  "target": "BUNDLE=current bundle_sha256=495129a02359418494b54991ebaea4acd94c8e02dda9047f7507fc331075f945",
+  "target_paths": [
+    "copier_template/.agents/skills/planveyor-plan-draft/SKILL.md",
+    "copier_template/docs/README.md.jinja",
+    "copier_template/docs/tools/prompts/manager_collab_pipeline.md",
+    "docs/contract_notices/261129_2255_f59_manager_owner_answers.json",
+    "docs/guides/launch-and-role-modes.md",
+    "docs/guides/launch-and-role-modes.ru.md",
+    "docs/guides/learn/sibling-lifecycle.md",
+    "docs/guides/learn/sibling-lifecycle.ru.md",
+    "docs/guides/stack-sibling.md",
+    "docs/guides/stack-sibling.ru.md",
+    "docs/tools/prompts/manager_collab_pipeline.md",
+    "scripts/planveyor.zsh",
+    "scripts/planveyor/role_runtime.zsh",
+    "scripts/sibling_runbook.py",
+    "scripts/test_manager_custom_pipeline_prompt_contract.py",
+    "scripts/test_sibling_contract_docs.py",
+    "scripts/test_sibling_runbook.py",
+    "skills/planveyor-plan-draft/SKILL.md"
+  ],
+  "target_snapshot": {
+    "bundle_sha256": "495129a02359418494b54991ebaea4acd94c8e02dda9047f7507fc331075f945",
+    "target": "BUNDLE=current"
+  }
+}
+}

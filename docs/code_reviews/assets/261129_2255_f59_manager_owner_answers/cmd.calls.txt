@@ -1,0 +1,58 @@
+CMD: actual native client; candidate 36c3330c7662857fe1556d1058c1d0a46820c351
+
+Команды выполнялись через "$PV_F59_CANDIDATE/bin/planveyor" --project "$PWD" в видимой console с script recorder.
+
+sibling plan docs/plans/261129_2255_f59_fixture.md
+rc=0
+
+sibling run (без pending)
+rc=0
+
+sibling answer Q101 --text 'F59 fixture answer one'
+rc=0
+
+sibling run (Q101)
+rc=0
+
+sibling answer Q102 --text 'F59 fixture answer two'
+rc=0
+
+sibling run (Q102)
+rc=0
+
+planveyor_plan_status_oracle --json --manager-mode manager-collab docs/plans/261129_2255_f59_fixture.md
+rc=0
+
+Actual tool-call metadata (UTC); private handles обозначены устойчивыми псевдонимами.
+2026-11-30T12:57:51.687Z manager_bootstrap spawn_agent target=BootstrapSupport-A type=explorer outcome=tool response captured
+2026-11-30T12:58:19.585Z manager_bootstrap wait_agent target=— type=- outcome=bounded wait
+2026-11-30T12:58:49.187Z manager_bootstrap send_message target=BootstrapSupport-A type=- outcome=tool response captured
+2026-11-30T12:58:55.039Z manager_bootstrap wait_agent target=— type=- outcome=bounded wait
+2026-11-30T12:59:12.223Z manager_bootstrap wait_agent target=— type=- outcome=bounded wait
+2026-11-30T13:10:35.571Z cmd_run1 list_agents target=Architect-A type=- outcome=agents=[]
+2026-11-30T13:10:56.306Z cmd_run1 spawn_agent target=Architect-A type=architect outcome=tool response captured
+2026-11-30T13:11:15.217Z cmd_run1 wait_agent target=— type=- outcome=bounded wait
+2026-11-30T13:12:19.095Z cmd_run1 list_agents target=Architect-A type=- outcome=exact handle readback
+2026-11-30T13:12:29.267Z cmd_run1 wait_agent target=— type=- outcome=bounded wait
+2026-11-30T13:13:24.881Z cmd_run1 list_agents target=Architect-A type=- outcome=exact handle readback
+2026-11-30T13:14:12.432Z cmd_run1 list_agents target=Architect-A type=- outcome=exact handle readback
+2026-11-30T13:16:26.079Z cmd_run1 followup_task target=Architect-A type=- outcome=tool response captured
+2026-11-30T13:16:32.219Z cmd_run1 wait_agent target=— type=- outcome=bounded wait
+2026-11-30T13:17:36.004Z cmd_run1 list_agents target=Architect-A type=- outcome=exact handle readback
+2026-11-30T13:17:43.477Z cmd_run1 wait_agent target=— type=- outcome=bounded wait
+2026-11-30T13:18:06.541Z cmd_run1 list_agents target=Architect-A type=- outcome=exact handle readback
+2026-11-30T13:25:23.590Z cmd_run2 list_agents target=Architect-A type=- outcome=agents=[]
+2026-11-30T13:25:53.477Z cmd_run2 spawn_agent target=Architect-A type=architect outcome=already exists; новый thread не создан
+2026-11-30T13:26:02.254Z cmd_run2 list_agents target=Architect-A type=- outcome=agents=[]
+2026-11-30T13:26:22.291Z cmd_run2 followup_task target=Architect-A type=- outcome=tool response captured
+2026-11-30T13:26:28.652Z cmd_run2 wait_agent target=— type=- outcome=bounded wait
+2026-11-30T13:27:05.243Z cmd_run2 list_agents target=Architect-A type=- outcome=exact handle readback
+2026-11-30T13:28:21.709Z cmd_run2 list_agents target=Architect-A type=- outcome=exact handle readback
+2026-11-30T13:30:38.922Z cmd_run2 followup_task target=Architect-A type=- outcome=tool response captured
+2026-11-30T13:30:45.338Z cmd_run2 wait_agent target=— type=- outcome=bounded wait
+2026-11-30T13:31:50.034Z cmd_run2 list_agents target=Architect-A type=- outcome=exact handle readback
+2026-11-30T13:32:03.078Z cmd_run2 wait_agent target=— type=- outcome=bounded wait
+2026-11-30T13:32:12.022Z cmd_run2 list_agents target=Architect-A type=- outcome=exact handle readback
+
+Root control headers: каждый из трёх CMD turns имеет OWNER_INTERACTION_MODE=cmd и ровно один COMMIT_POLICY=human_explicit.
+Message bodies зашифрованы native storage; ciphertext и literal child-message headers сюда не копируются.

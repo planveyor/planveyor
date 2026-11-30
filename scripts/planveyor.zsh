@@ -7606,13 +7606,9 @@ planveyor_clear_owner_answers() {
   local -r PLANVEYOR_CTX_STATE="$_planveyor_ctx_state"
   local root=""
   root="$(_planveyor_project_root)" || return $?
-  local file_path="$root/.planveyor.owner_answers"
-  if [[ -f "$file_path" ]]; then
-    rm -f "$file_path" 2>/dev/null || true
-    echo "Cleared: ${file_path}" >&2
-  else
-    echo "No pending Owner answers: ${file_path}" >&2
-  fi
+  _planveyor_py_any "$(_planveyor_root)/scripts/sibling_runbook.py" \
+    --runtime-root "$(_planveyor_root)" --project-root "$root" --internal owner-clear || return $?
+  echo "Owner answers clear completed." >&2
 }
 
 planveyor_bare_entrypoints_install() {
@@ -9364,6 +9360,8 @@ planveyor_decomposition_seed_promote() {
     return 1
   fi
 
+  _planveyor_py_any "$(_planveyor_root)/scripts/sibling_runbook.py" \
+    --runtime-root "$(_planveyor_root)" --project-root "$root" --internal owner-idle || return $?
   mkdir -p "${new_fs:h}" || return 1
   mv "$old_fs" "$new_fs" || return 1
   echo "Renamed decomposition seed: ${old_plan_path} -> ${new_plan_path}" >&2
@@ -9374,35 +9372,9 @@ planveyor_decomposition_seed_promote() {
     planveyor_plan_set "$new_plan_path" || return 1
   fi
 
-  local answers_path="$root/.planveyor.owner_answers"
-  if [[ -f "$answers_path" ]]; then
-    _planveyor_py_any - "$answers_path" "$old_plan_path" "$old_fs" "$new_plan_path" "$new_fs" <<'PY'
-from __future__ import annotations
-
-import sys
-from pathlib import Path
-
-answers_path = Path(sys.argv[1])
-old_rel = sys.argv[2]
-old_abs = sys.argv[3]
-new_rel = sys.argv[4]
-new_abs = sys.argv[5]
-
-lines = answers_path.read_text(encoding="utf-8").splitlines()
-out: list[str] = []
-changed = False
-for line in lines:
-    if line.startswith("PLAN_PATH="):
-        value = line[len("PLAN_PATH="):].strip()
-        if value in {old_rel, old_abs}:
-            line = f"PLAN_PATH={new_rel}"
-            changed = True
-    out.append(line)
-
-if changed:
-    answers_path.write_text("\n".join(out) + "\n", encoding="utf-8")
-PY
-  fi
+  _planveyor_py_any "$(_planveyor_root)/scripts/sibling_runbook.py" \
+    --runtime-root "$(_planveyor_root)" --project-root "$root" \
+    --internal owner-rewrite "$old_plan_path" "$new_plan_path" || return $?
 }
 
 planveyor_analysis_init() {
@@ -10162,73 +10134,61 @@ planveyor_owner_answers_set() {
   local body
   body="$(cat)" || return 1
 
-  local file_path="$root/.planveyor.owner_answers"
-  cat > "$file_path" <<EOF
-TO=${role_id}
-PLAN_PATH=${plan_path}
----
-${body}
-EOF
-  echo "Saved: ${file_path} (TO=${role_id})" >&2
+  _planveyor_py_any "$(_planveyor_root)/scripts/sibling_runbook.py" \
+    --runtime-root "$(_planveyor_root)" --project-root "$root" \
+    --internal owner-set "$role_id" "$plan_path" <<< "$body" || return $?
+  echo "Saved pending Owner answers (TO=${role_id})." >&2
+}
+
+# Architect delivery is read-only until a canonical acknowledgement. Snapshot is
+# invocation-local data; it is never a routing or authority receipt.
+_planveyor_owner_answer_snapshot() {
+  local root=""
+  root="$(_planveyor_project_root)" || return $?
+  local guard="$root/.planveyor.owner_answers.custody"
+  local pending="$root/.planveyor.owner_answers"
+  # No delivery is the common case. Observe the guard on both sides of the
+  # absent-entry read; an orphan (including a symlink) must still reach the
+  # fail-closed reader. This also keeps ordinary no-input routes independent
+  # of the pending-envelope parser.
+  if [[ ! -e "$guard" && ! -L "$guard" ]] && \
+     [[ ! -e "$pending" && ! -L "$pending" ]] && \
+     [[ ! -e "$guard" && ! -L "$guard" ]]; then
+    return 0
+  fi
+  local -a operation=(owner-read architect "$1")
+  [[ "${2:-}" != manager ]] || operation=(owner-manager-read "$1")
+  _planveyor_py_any "$(_planveyor_root)/scripts/sibling_runbook.py" \
+    --runtime-root "$(_planveyor_root)" --project-root "$root" \
+    --internal "${operation[@]}"
+}
+
+_planveyor_owner_answer_body() {
+  [[ -n "$1" ]] || return 0
+  _planveyor_py_any -c 'import base64,json,sys; print(json.loads(base64.b64decode(sys.argv[1]))["body"])' "$1"
+}
+
+_planveyor_owner_answer_ack() {
+  [[ -n "$2" ]] || return 0
+  _planveyor_py_any "$(_planveyor_root)/scripts/sibling_runbook.py" \
+    --runtime-root "$(_planveyor_root)" --project-root "$(_planveyor_project_root)" \
+    --internal owner-ack architect "$1" "$2"
 }
 
 _planveyor_owner_answers_for() {
   local role_id="$1"
   local plan_path="$2"
   local mode="${3:-consume}" # consume|peek
-  local root=""
-  root="$(_planveyor_project_root)" || return $?
-  local file_path="$root/.planveyor.owner_answers"
-  [[ -f "$file_path" ]] || return 0
-
-  local raw
-  raw="$(<"$file_path")" || return 0
-  [[ -n "${raw//[[:space:]]/}" ]] || return 0
-
-  local -a lines
-  lines=("${(@f)raw}")
-
-  local to=""
-  local plan=""
-  local idx=1
-  local line=""
-  while (( idx <= ${#lines} )); do
-    line="${lines[$idx]}"
-    [[ -z "${line//[[:space:]]/}" ]] && { ((idx++)); continue; }
-    [[ "$line" == TO=* ]] && { to="${line#TO=}"; ((idx++)); continue; }
-    [[ "$line" == PLAN_PATH=* ]] && { plan="${line#PLAN_PATH=}"; ((idx++)); continue; }
-    [[ "$line" == "---" ]] && { ((idx++)); break; }
-    break
-  done
-
-  to="${to//[[:space:]]/}"
-  plan="${plan//[[:space:]]/}"
-  to="${to%%#*}"
-  plan="${plan%%#*}"
-  to="${to//[[:space:]]/}"
-  plan="${plan//[[:space:]]/}"
-
-  if [[ -z "$to" ]]; then
-    echo "❗ Pending Owner answers: missing header TO=architect|planner|coder|reviewer (file: ${file_path}). Not consuming." >&2
-    return 0
+  if [[ "$role_id" == architect ]]; then
+    local snapshot=""
+    snapshot="$(_planveyor_owner_answer_snapshot "$plan_path")" || return $?
+    _planveyor_owner_answer_body "$snapshot"
+    return $?
   fi
-  if [[ "$to" != "$role_id" ]]; then
-    echo "❗ Pending Owner answers: TO=${to} but role=${role_id}. Not consuming (file: ${file_path})." >&2
-    return 0
-  fi
-  if [[ -n "$plan" && "$plan" != "$plan_path" ]]; then
-    echo "❗ Pending Owner answers: PLAN_PATH mismatch (answers=${plan}, current=${plan_path}). Not consuming (file: ${file_path})." >&2
-    return 0
-  fi
-
-  local -a rest
-  rest=("${(@)lines[$idx,-1]}")
-  local answers="${(j:\n:)rest}"
-  if [[ "$mode" == "consume" ]]; then
-    rm -f "$file_path" 2>/dev/null || true
-  fi
-  [[ -n "${answers//[[:space:]]/}" ]] || return 0
-  echo "$answers"
+  _planveyor_py_any "$(_planveyor_root)/scripts/sibling_runbook.py" \
+    --runtime-root "$(_planveyor_root)" --project-root "$(_planveyor_project_root)" \
+    --internal owner-for "$role_id" "$plan_path" "$mode"
+  return $?
 }
 
 _planveyor_consume_owner_answers_for() {

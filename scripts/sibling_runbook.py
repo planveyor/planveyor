@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import base64
+from contextlib import contextmanager
 from datetime import datetime
 import json
+import hashlib
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -152,7 +156,7 @@ def show_plan(reference: str, oracle: dict, context: Context | None = None) -> d
     elif oracle.get("route_guard_triggered"):
         next_step = str(oracle.get("route_guard_reason", "Oracle route guard blocked"))
     elif oracle["status_norm"] == "architect initial draft":
-        next_step = "planveyor sibling architect"
+        next_step = "planveyor sibling run"
     elif oracle["status_norm"] in {"done", "superseded", "architect arch review"}:
         next_step = "planveyor sibling close"
     else:
@@ -229,11 +233,338 @@ def atomic_write(path: Path, body: bytes) -> None:
             os.unlink(temporary)
 
 
+def owner_idle(context: Context) -> None:
+    if os.path.lexists(context.project / ".planveyor.owner_answers.custody"):
+        context.fail("Owner custody busy/retained; данные сохранены. Требуется отдельный операторский разбор; автоматическая очистка запрещена.")
+
+
+@contextmanager
+def owner_operation(context: Context):
+    """An exclusive namespace; every failed operation retains even an empty guard."""
+    guard = context.project / ".planveyor.owner_answers.custody"
+    try:
+        guard.mkdir(mode=0o700)
+    except FileExistsError:
+        owner_idle(context)
+        raise
+    metadata = guard.lstat()
+    if not stat.S_ISDIR(metadata.st_mode) or stat.S_IMODE(metadata.st_mode) != 0o700:
+        context.fail("Owner custody guard имеет неподходящий тип/mode; сохранён.")
+    yield guard
+    if guard.lstat().st_ino != metadata.st_ino or guard.lstat().st_dev != metadata.st_dev:
+        context.fail("Owner custody guard подменён; сохранён.")
+    guard.rmdir()  # Only the operation's empty private directory, on success.
+
+
+def owner_raw(context: Context, path: Path, *, observe: bool = True):
+    if observe:
+        owner_idle(context)
+    try:
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except FileNotFoundError:
+        if observe:
+            owner_idle(context)
+        return None
+    with os.fdopen(descriptor, "rb") as handle:
+        metadata = os.fstat(handle.fileno())
+        if not stat.S_ISREG(metadata.st_mode):
+            context.fail("Pending Owner ответ не является regular file; сохранён.")
+        raw = handle.read()
+        after = os.fstat(handle.fileno())
+    identity = lambda value: [value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns, value.st_ctime_ns]
+    if identity(metadata) != identity(after) or identity(after) != identity(path.lstat()):
+        context.fail("Pending Owner объект изменился при чтении; сохранён.")
+    if observe:
+        owner_idle(context)
+    return raw, identity(after)
+
+
+def owner_claim(context: Context, guard: Path, snapshot: dict, verify=None) -> None:
+    """Claim a name, verify the captured inode, and unlink only private custody."""
+    public = context.project / ".planveyor.owner_answers"
+    private = guard / "payload"
+    try:
+        context.before_effect()
+        if verify is not None and not verify():
+            context.fail("Canonical Owner результат изменился; custody guard сохранён.")
+        os.rename(public, private)
+        claimed = owner_raw(context, private, observe=False)
+        if (claimed is None or claimed[1][:2] != snapshot["identity"][:2]
+                or hashlib.sha256(claimed[0]).hexdigest() != snapshot["sha256"]):
+            context.fail("Claimed Owner объект подменён/изменён; custody сохранён.")
+        if verify is not None and not verify():
+            context.fail("Canonical Owner результат изменился после claim; custody сохранён.")
+        if os.path.lexists(public):
+            context.fail("Новый public Owner объект после claim; public/custody сохранены.")
+        final = owner_raw(context, private, observe=False)
+        if final is None or final[1][:2] != claimed[1][:2] or final[0] != claimed[0]:
+            context.fail("Private Owner объект изменился; custody сохранён.")
+        private.unlink()
+    except BaseException:
+        # Never unlink a private entry on a failure path, even after restoring a
+        # public hard link: another actor can replace that name immediately.
+        try:
+            if stat.S_ISREG(private.lstat().st_mode):
+                os.link(private, public, follow_symlinks=False)
+        except OSError:
+            pass  # EEXIST/unsupported restore retain both the private data and guard.
+        raise
+
+
+def owner_legacy_for(context: Context, role: str, reference: str, mode: str) -> str:
+    path = context.project / ".planveyor.owner_answers"
+    captured = owner_raw(context, path)
+    if captured is None:
+        return ""
+    raw, identity = captured
+    lines = raw.decode("utf-8").splitlines()
+    fields = {}
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
+        if not line.strip():
+            continue
+        if line.startswith(("TO=", "PLAN_PATH=")):
+            key, value = line.split("=", 1)
+            fields[key] = "".join(value.split()).split("#", 1)[0]
+        elif line == "---":
+            break
+        else:
+            index -= 1
+            break
+    if fields.get("TO") != role or fields.get("PLAN_PATH", reference) != reference:
+        print("Pending Owner answers: role/plan mismatch; сохранены.", file=sys.stderr)
+        return ""
+    body = "\n".join(lines[index:])
+    owner_idle(context)
+    if body.strip() and mode == "consume":
+        with owner_operation(context) as guard:
+            owner_claim(context, guard, {"identity": identity, "sha256": hashlib.sha256(raw).hexdigest()})
+    return body
+
+
+def owner_clear(context: Context) -> None:
+    path = context.project / ".planveyor.owner_answers"
+    captured = owner_raw(context, path)
+    if captured is None:
+        return
+    raw, identity = captured
+    with owner_operation(context) as guard:
+        owner_claim(context, guard, {"identity": identity, "sha256": hashlib.sha256(raw).hexdigest()})
+
+
+def owner_rewrite(context: Context, old: str, new: str) -> None:
+    """The existing promotion updates only its matching header, under the guard."""
+    path = context.project / ".planveyor.owner_answers"
+    captured = owner_raw(context, path)
+    if captured is None:
+        return
+    raw, identity = captured
+    lines = raw.decode("utf-8").splitlines()
+    old_values = {old, os.fspath(context.project / old)}
+    updated = "\n".join("PLAN_PATH=" + new if line.startswith("PLAN_PATH=") and line[10:].strip() in old_values else line
+                        for line in lines) + "\n"
+    if updated.encode() == raw:
+        return
+    with owner_operation(context):
+        context.before_effect()
+        descriptor = os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(descriptor, "r+b") as handle:
+            metadata = os.fstat(handle.fileno())
+            if not stat.S_ISREG(metadata.st_mode) or [metadata.st_dev, metadata.st_ino] != identity[:2] or handle.read() != raw:
+                context.fail("Pending Owner объект изменился перед promotion rewrite; сохранён.")
+            handle.seek(0)
+            handle.write(updated.encode())
+            handle.truncate()
+            handle.flush()
+            os.fsync(handle.fileno())
+
+
 def owner_payload(context: Context, reference: str, body: str) -> Path:
+    owner_idle(context)
     payload = context.project / ".planveyor.owner_answers"
     if payload.exists() or payload.is_symlink():
         context.fail("Уже есть ожидающий Owner payload. Завершите соответствующий ход роли; существующие ответы сохранены.")
     return payload
+
+
+def answer_binding(context: Context, reference: str, text: str,
+                   question_id: str | None) -> dict:
+    """Bind delivery to a canonical question, never to a guessed current QID."""
+    events, issues = plan_status_oracle.owner_qna_events_and_issues(text)
+    if issues:
+        context.fail("Canonical Q&A повреждён; pending ответ сохранён.")
+    decision = (plan_status_oracle.strict_plan_meta_json(text).plan_meta or {}).get("machine_authority_decision")
+    confirmation = decision.get("owner_confirmation", {}) if isinstance(decision, dict) else {}
+    reserved = bool(question_id) and isinstance(confirmation, dict) and confirmation.get("question_ref") == question_id
+    if question_id:
+        history = [event for event in events if event.qid == question_id]
+        origins = [index for index, event in enumerate(history) if event.state == "open" and event.owner_scoped]
+        if not origins or (origins[-1] > 0 and history[origins[-1] - 1].state == "open"):
+            context.fail("Привязка Owner вопроса отсутствует или неоднозначна; pending ответ сохранён.")
+        origin = history[origins[-1]]
+        from plan_lint import _semantic_masked_markdown_lines
+        if _semantic_masked_markdown_lines(text.splitlines())[origin.line_no - 1]:
+            context.fail("Owner вопрос находится в fenced example; pending ответ не создан.")
+        source = origin.text
+    else:
+        lines = text.splitlines()
+        headings = plan_status_oracle._machine_authority_top_level_heading_indices(lines)
+        starts = [index for index in headings if lines[index] == "## Как я понял задачу"]
+        if len(starts) != 1:
+            context.fail("Текущее резюме Architect неоднозначно.")
+        start = starts[0] + 1
+        end = next((index for index in headings if index >= start), len(lines))
+        source = "\n".join(lines[start:end]).strip()
+        if not source:
+            context.fail("Текущее резюме Architect пусто.")
+    return {"kind": "question" if question_id else "summary", "question_id": question_id,
+            "source": source, "source_sha256": hashlib.sha256(source.encode()).hexdigest(),
+            "authority_sha256": plan_status_oracle.machine_authority_decision_sha256(decision) if reserved else None}
+
+
+def owner_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate Owner JSON key")
+        result[key] = value
+    return result
+
+
+def write_owner_payload(context: Context, reference: str, role: str, body: str,
+                        binding: dict | None = None) -> None:
+    if not body.strip() or "\x00" in body:
+        context.fail("Пустой Owner ответ; pending не изменён.")
+    path = owner_payload(context, reference, body)
+    headers = f"TO={role}\nPLAN_PATH={reference}\n"
+    if binding is not None:
+        headers += "PROJECT_ROOT=" + os.fspath(context.project.resolve()) + "\n"
+        headers += "BINDING_JSON=" + json.dumps(binding, ensure_ascii=True, separators=(",", ":")) + "\n"
+    with owner_operation(context):
+        context.before_effect()
+        if binding is not None:
+            current_text = (context.project / context.literal_plan(reference)).read_text(encoding="utf-8")
+            if answer_binding(context, reference, current_text, binding["question_id"]) != binding:
+                context.fail("Plan/question изменился перед сохранением; pending не создан.")
+        descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(descriptor, "wb") as handle:
+            handle.write((headers + "---\n" + body.rstrip("\n") + "\n").encode("utf-8"))
+            handle.flush()
+            os.fsync(handle.fileno())
+
+
+def pending_snapshot(context: Context, reference: str, role: str) -> dict | None:
+    captured = owner_raw(context, context.project / ".planveyor.owner_answers")
+    if captured is None:
+        return None
+    raw, identity = captured
+    try:
+        header, body = raw.decode("utf-8").split("\n---\n", 1)
+        fields = {}
+        for line in header.splitlines():
+            key, value = line.split("=", 1)
+            if key in fields or key not in {"TO", "PLAN_PATH", "PROJECT_ROOT", "BINDING_JSON"} or not value:
+                raise ValueError("duplicate/unknown/empty header")
+            fields[key] = value
+        if fields.get("TO") != role or fields.get("PLAN_PATH") != reference or not body.strip() or "\x00" in body:
+            raise ValueError("role/plan/body mismatch")
+        if role == "architect":
+            if fields.get("PROJECT_ROOT") != os.fspath(context.project.resolve()):
+                raise ValueError("unbound legacy/project mismatch")
+            binding = json.loads(fields["BINDING_JSON"], object_pairs_hook=owner_json_object)
+            if set(binding) != {"kind", "question_id", "source", "source_sha256", "authority_sha256"}:
+                raise ValueError("binding shape")
+            text = (context.project / context.literal_plan(reference)).read_text(encoding="utf-8")
+            current = answer_binding(context, reference, text, binding["question_id"])
+            if current != binding:
+                # A summary may have been revised only after canonical application.
+                if binding["kind"] != "summary" or not canonical_answer_applied(context, reference, binding, body):
+                    raise ValueError("stale binding")
+        else:
+            binding = None
+    except (ValueError, KeyError, TypeError, UnicodeDecodeError):
+        context.fail("Pending Owner envelope повреждён, чужой или не имеет проверяемой привязки; сохранён.")
+    owner_idle(context)
+    return {"identity": identity, "sha256": hashlib.sha256(raw).hexdigest(),
+            "role": role, "plan": reference, "binding": binding, "body": body.rstrip("\n")}
+
+
+def manager_owner_snapshot(context: Context, reference: str) -> dict | None:
+    """Leave ordinary role-addressed input to its existing consumer."""
+    captured = owner_raw(context, context.project / ".planveyor.owner_answers")
+    if captured is None:
+        return None
+    header = captured[0].decode("utf-8").split("\n---\n", 1)[0]
+    recipients = [line[3:].strip().split("#", 1)[0].strip()
+                  for line in header.splitlines() if line.startswith("TO=")]
+    if len(recipients) == 1 and recipients[0] in {"coder", "planner", "reviewer"}:
+        owner_idle(context)
+        return None
+    return pending_snapshot(context, reference, "architect")
+
+
+def canonical_answer_applied(context: Context, reference: str, binding: dict, body: str) -> bool:
+    text = (context.project / context.literal_plan(reference)).read_text(encoding="utf-8")
+    state, _, questions, issues = plan_status_oracle.owner_qna_readback(text)
+    if issues or state == "blocked":
+        return False
+    qid = binding["question_id"]
+    if qid and any(question.qid == qid for question in questions):
+        return False
+    lines = text.splitlines()
+    qna, _ = plan_status_oracle._owner_qna_section_lines(text)
+    events, _ = plan_status_oracle.owner_qna_events_and_issues(text)
+    canonical_closed = {event.line_no for event in events if event.state == "closed"}
+    origin_line = 0
+    if qid:
+        latest = plan_status_oracle.latest_owner_qna_events(events).get(qid)
+        origins = [event for event in events if event.qid == qid and event.text == binding["source"]]
+        if latest is None or latest.state != "closed" or len(origins) != 1:
+            return False
+        origin_line = origins[0].line_no
+    answers = []
+    for line_no, line in qna:
+        if not re.search(r"\(Owner(?:\s*->\s*Architect)?\s*,", line, re.I):
+            continue
+        if qid:
+            if line_no <= origin_line or line_no not in canonical_closed or plan_status_oracle._owner_qna_id(line) != qid:
+                continue
+        elif (not plan_status_oracle.OWNER_QNA_CARRIER_RE.search(line)
+              or "summary_sha256=" + binding["source_sha256"] not in line):
+            continue
+        answer = line.split(" A: ", 1)[1] if " A: " in line else ""
+        quoted = []
+        for following in lines[line_no:]:
+            if following.startswith("  > "):
+                quoted.append(following[4:])
+            elif following.strip():
+                break
+        answers.append("\n".join(quoted) if quoted else answer)
+    if answers.count(body.rstrip("\n")) != 1:
+        return False
+    if binding["authority_sha256"] is not None:
+        oracle = context.json_call("planveyor_plan_status_oracle", "--json", reference)
+        return (oracle.get("machine_authority_decision_state") == "frozen_confirmed"
+                and oracle.get("machine_authority_decision_carrier_sha256") == binding["authority_sha256"])
+    return True
+
+
+def acknowledge_owner_payload(context: Context, reference: str, role: str, snapshot: dict) -> None:
+    owner_idle(context)
+    if not isinstance(snapshot, dict) or snapshot.get("role") != role or snapshot.get("plan") != reference or role != "architect":
+        context.fail("Pending acknowledgement не связан с текущим Architect/plan.")
+    current = pending_snapshot(context, reference, role)
+    if current is None:
+        context.fail("Captured Owner объект отсутствует; completed-operation proof нет.")
+    if current != snapshot:
+        context.fail("Pending Owner объект подменён или изменён; новые bytes сохранены.")
+    if not canonical_answer_applied(context, reference, snapshot["binding"], snapshot["body"]):
+        context.fail("Canonical Owner ответ ещё не применён; pending сохранён.")
+    with owner_operation(context) as guard:
+        owner_claim(context, guard, snapshot,
+                    lambda: canonical_answer_applied(context, reference, snapshot["binding"], snapshot["body"]))
 
 
 def handle_answer(context: Context, args) -> dict:
@@ -265,12 +596,12 @@ def handle_answer(context: Context, args) -> dict:
         lines = text.splitlines()
         summaries = [index for index in sections if lines[index] == "## Как я понял задачу"]
         if len(summaries) != 1:
-            context.fail("Открытого вопроса нет и текущий итог Architect не найден. Запустите sibling architect.")
+            context.fail("Открытого вопроса нет и текущий итог Architect не найден. Запустите sibling run.")
         start = summaries[0] + 1
         end = next((index for index in sections if index >= start), len(lines))
         summary = "\n".join(lines[start:end]).strip()
         if not summary:
-            context.fail("Architect ещё не записал итог задачи. Запустите sibling architect.")
+            context.fail("Architect ещё не записал итог задачи. Запустите sibling run.")
         print("Текущий итог Architect:\n" + summary + "\nВведите своё решение для следующего хода Architect.")
     else:
         context.fail("Открытых Owner вопросов нет.")
@@ -286,12 +617,12 @@ def handle_answer(context: Context, args) -> dict:
     # without writing confirmation/digest fields or closing their reserved QID.
     meta = plan_status_oracle.strict_plan_meta_json(text).plan_meta or {}
     decision = meta.get("machine_authority_decision")
-    confirmation = decision.get("confirmation", {}) if isinstance(decision, dict) else {}
+    confirmation = decision.get("owner_confirmation", {}) if isinstance(decision, dict) else {}
     authority_question = isinstance(confirmation, dict) and confirmation.get("question_ref") == question_id
     use_payload = question_id is None or authority_question or oracle["status_norm"] == "architect initial draft"
     payload = owner_payload(context, reference, answer) if use_payload else None
     updated = original
-    if question_id and not authority_question:
+    if question_id and not use_payload:
         lines = text.splitlines(keepends=True)
         indices = plan_status_oracle._machine_authority_top_level_heading_indices(text.splitlines())
         starts = [index for index in indices if plan_status_oracle.OWNER_QNA_SECTION_HEADING_RE.fullmatch(lines[index].rstrip("\r\n"))]
@@ -314,16 +645,14 @@ def handle_answer(context: Context, args) -> dict:
         if updated != original:
             atomic_write(path, updated)
         if payload is not None:
-            # Exclusive creation preserves any concurrently delivered payload.
-            with payload.open("x", encoding="utf-8") as handle:
-                os.chmod(payload, 0o600)
-                handle.write(f"TO=architect\nPLAN_PATH={reference}\n---\n{answer}\n")
+            write_owner_payload(context, reference, "architect", answer,
+                                answer_binding(context, reference, text, question_id))
         _, after = context.plan(reference)
     except Exception:
         if updated != original and path.read_bytes() == updated:
             atomic_write(path, original)
         raise
-    print("Ответ сохранён. Следующий шаг: planveyor sibling " + ("architect" if use_payload else "run"))
+    print("Ответ сохранён. Следующий шаг: planveyor sibling run")
     return {"plan": reference, "question_id": question_id, "owner_qna_readback_state": after.get("owner_qna_readback_state"), "native_payload": use_payload}
 
 
@@ -373,7 +702,7 @@ def session_check(context: Context, role: str, sid: str) -> str:
 
 
 def parser() -> argparse.ArgumentParser:
-    cli = argparse.ArgumentParser(prog="planveyor sibling", description="Обычный цикл sibling: init → plan → architect/answer → run → close → ready.")
+    cli = argparse.ArgumentParser(prog="planveyor sibling", description="Обычный цикл sibling: init → plan → run → answer → run → close → ready.")
     cli.add_argument("--runtime-root", required=True, help=argparse.SUPPRESS)
     cli.add_argument("--project-root", required=True, help=argparse.SUPPRESS)
     cli.add_argument("--invocation-root", help=argparse.SUPPRESS)
@@ -406,7 +735,7 @@ def parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     arguments = list(sys.argv[1:] if argv is None else argv)
     cli = parser()
-    # The shell's finite adapter invokes only these read-only preparations.
+    # Finite adapters provide admission readbacks and guarded Owner delivery.
     internal = None
     if "--internal" in arguments:
         index = arguments.index("--internal")
@@ -419,6 +748,50 @@ def main(argv: list[str] | None = None) -> int:
         if internal is not None:
             if not internal:
                 context.fail("Недопустимый внутренний adapter.")
+            if internal[0] == "owner-idle" and len(internal) == 1:
+                owner_idle(context)
+                return 0
+            if internal[0] == "owner-clear" and len(internal) == 1:
+                owner_clear(context)
+                return 0
+            if internal[0] == "owner-rewrite" and len(internal) == 3:
+                owner_rewrite(context, internal[1], internal[2])
+                return 0
+            if internal[0] == "owner-for" and len(internal) == 4:
+                if internal[1] not in {"coder", "planner", "reviewer"} or internal[3] not in {"peek", "consume"}:
+                    context.fail("Недопустимый Owner consumer.")
+                print(owner_legacy_for(context, internal[1], internal[2], internal[3]), end="")
+                return 0
+            if internal[0] == "owner-manager-read" and len(internal) == 2:
+                snapshot = manager_owner_snapshot(context, context.literal_plan(internal[1]))
+                if snapshot is not None:
+                    print(base64.b64encode(json.dumps(snapshot, ensure_ascii=True).encode()).decode())
+                return 0
+            if internal[0] in {"owner-read", "owner-ack", "owner-set"}:
+                operation = internal[0]
+                if len(internal) != (4 if operation == "owner-ack" else 3):
+                    context.fail("Недопустимый Owner adapter.")
+                role, reference = internal[1:3]
+                if role not in {"architect", "planner", "coder", "reviewer"}:
+                    context.fail("Недопустимый Owner адресат.")
+                reference = context.literal_plan(reference)
+                if operation == "owner-set":
+                    text = (context.project / reference).read_text(encoding="utf-8")
+                    binding = None
+                    if role == "architect":
+                        state, _, questions, issues = plan_status_oracle.owner_qna_readback(text)
+                        if issues or len(questions) > 1:
+                            context.fail("Используйте sibling answer QID для однозначного Owner ответа.")
+                        binding = answer_binding(context, reference, text, questions[0].qid if questions else None)
+                    write_owner_payload(context, reference, role, sys.stdin.read(), binding)
+                elif operation == "owner-read":
+                    snapshot = pending_snapshot(context, reference, role)
+                    if snapshot is not None:
+                        print(base64.b64encode(json.dumps(snapshot, ensure_ascii=True).encode()).decode())
+                else:
+                    snapshot = json.loads(base64.b64decode(internal[3], validate=True), object_pairs_hook=owner_json_object)
+                    acknowledge_owner_payload(context, reference, role, snapshot)
+                return 0
             if internal[0] == "session-check" and len(internal) == 3 and internal[1] in {"architect", "manager"}:
                 print(session_check(context, internal[1], internal[2]))
                 return 0
@@ -452,7 +825,9 @@ def main(argv: list[str] | None = None) -> int:
                                            "--manager-mode", "manager-collab", reference)
                 if oracle.get("manager_mode_admitted") is not True:
                     context.fail("Текущий plan не допускает manager-collab.")
-                if oracle.get("owner_qna_readback_state") != "clean":
+                if (oracle.get("owner_qna_readback_state") != "clean"
+                        and not (oracle.get("owner_qna_readback_state") == "open"
+                                 and oracle.get("status_norm") == "architect initial draft")):
                     context.fail("Сначала завершите canonical Owner Q&A текущего plan.")
             if args.action == "architect" and oracle["status_norm"] not in {
                 "architect initial draft", "architect draft", "ready for architect response",

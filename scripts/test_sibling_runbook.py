@@ -171,14 +171,240 @@ class OwnerAnswerTests(unittest.TestCase):
         self.assertEqual(self.plan.read_bytes(), before)
 
     def test_initial_answer_preserves_pending_payload(self):
-        self.write(status="Architect initial draft")
-        payload = self.root / ".planveyor.owner_answers"
-        payload.write_text("TO=coder\nPLAN_PATH=other.md\n---\nExisting decision.\n")
-        before = self.plan.read_bytes()
-        with self.assertRaisesRegex(sibling.RunbookError, "payload"):
-            self.answer("new decision")
-        self.assertEqual(payload.read_text(), "TO=coder\nPLAN_PATH=other.md\n---\nExisting decision.\n")
-        self.assertEqual(self.plan.read_bytes(), before)
+        import errno
+        counter = 0
+        reference = "docs/plans/261003_1200_answer.md"
+        def seed(*, applied=True):
+            nonlocal counter
+            counter += 1
+            root = self.root / ("custody-" + str(counter))
+            path = root / reference
+            path.parent.mkdir(parents=True)
+            path.write_text("# Plan: Fixture\n**Status:** Architect initial draft\n\n## Как я понял задачу\nBounded task.\n\n## Q&A log\n"
+                "- [2026-10-03 12:00] (Architect -> Owner, id=Q101, status=open) Q: One?\n"
+                "- [2026-10-03 12:01] (Architect -> Owner, id=Q102, status=open) Q: Two?\n\n## Evidence\n")
+            context = AnswerContext(root / "runtime", root)
+            before = path.read_bytes()
+            writer_witness = []
+            real_fsync = os.fsync
+            def writer_fsync(descriptor):
+                guard = root / ".planveyor.owner_answers.custody"
+                self.assertTrue(guard.is_dir())
+                self.assertEqual(stat.S_IMODE(guard.stat().st_mode), 0o700)
+                with self.assertRaises(sibling.RunbookError):
+                    sibling.write_owner_payload(context, reference, "coder", "colliding writer")
+                writer_witness.append("exclusive-guard-held-through-fsync")
+                return real_fsync(descriptor)
+            with contextlib.redirect_stdout(io.StringIO()), mock.patch.object(sibling.os, "fsync", side_effect=writer_fsync):
+                sibling.handle_answer(context, argparse.Namespace(text="First\nTO=coder\nPLAN_PATH=other", question_id="Q101"))
+            self.assertEqual(writer_witness, ["exclusive-guard-held-through-fsync"])
+            self.assertEqual(path.read_bytes(), before)
+            pending = root / ".planveyor.owner_answers"
+            snapshot = sibling.pending_snapshot(context, reference, "architect")
+            if applied:
+                path.write_text(path.read_text().replace("## Evidence", "- [2026-10-03 12:02] (Owner -> Architect, id=Q101, status=closed)\n"
+                    "  > First\n  > TO=coder\n  > PLAN_PATH=other\n\n## Evidence"))
+            return context, path, pending, snapshot
+        context, path, pending, snapshot = seed()
+        original = pending.read_bytes()
+        with self.assertRaises(sibling.RunbookError):
+            sibling.write_owner_payload(context, reference, "architect", "second", snapshot["binding"])
+        self.assertEqual(pending.read_bytes(), original)
+        self.assertFalse((context.project / ".planveyor.owner_answers.custody").exists())
+        unlinks = []
+        real_unlink = Path.unlink
+        def observe_unlink(target, *args, **kwargs):
+            unlinks.append(target)
+            return real_unlink(target, *args, **kwargs)
+        with mock.patch.object(Path, "unlink", observe_unlink):
+            sibling.acknowledge_owner_payload(context, reference, "architect", snapshot)
+        self.assertEqual(unlinks, [context.project / ".planveyor.owner_answers.custody/payload"])
+        self.assertFalse(pending.exists())
+        self.assertFalse((context.project / ".planveyor.owner_answers.custody").exists())
+        print("F59_C1_OBSERVATION " + json.dumps({"case":"normal-success", "captured_identity":snapshot["identity"][:2],
+            "captured_sha256":snapshot["sha256"], "private_only_unlink":len(unlinks)==1 and unlinks[0].name=="payload",
+            "public_exists":pending.exists(), "guard_exists":False}, sort_keys=True))
+        with self.assertRaises(sibling.RunbookError):
+            sibling.acknowledge_owner_payload(context, reference, "architect", snapshot)
+        self.assertEqual(path.read_text().count("(Owner -> Architect, id=Q101, status=closed)"), 1)
+        self.assertEqual([q.qid for q in plan_status_oracle.owner_qna_readback(path.read_text())[2]], ["Q102"])
+        with contextlib.redirect_stdout(io.StringIO()):
+            sibling.handle_answer(context, argparse.Namespace(text="Second", question_id="Q102"))
+        self.assertEqual(sibling.pending_snapshot(context, reference, "architect")["binding"]["question_id"], "Q102")
+
+        for malformed in ("legacy", "role", "plan", "project", "duplicate-header", "duplicate-binding-key", "empty", "stale-question", "symlink"):
+            with self.subTest(envelope=malformed):
+                context, path, pending, snapshot = seed(applied=False)
+                raw = pending.read_text()
+                if malformed == "legacy": raw = "TO=architect\nPLAN_PATH=" + reference + "\n---\nUnbound legacy\n"
+                elif malformed == "role": raw = raw.replace("TO=architect", "TO=coder", 1)
+                elif malformed == "plan": raw = raw.replace("PLAN_PATH=" + reference, "PLAN_PATH=docs/plans/foreign.md", 1)
+                elif malformed == "project": raw = raw.replace("PROJECT_ROOT=" + str(context.project), "PROJECT_ROOT=/foreign", 1)
+                elif malformed == "duplicate-header": raw = raw.replace("TO=architect", "TO=architect\nTO=architect", 1)
+                elif malformed == "duplicate-binding-key": raw = raw.replace('"question_id":"Q101"', '"question_id":"Q101","question_id":"Q101"', 1)
+                elif malformed == "empty": raw = raw.split("\n---\n", 1)[0] + "\n---\n\n"
+                elif malformed == "stale-question": path.write_text(path.read_text().replace("Q: One?", "Q: Changed?"))
+                pending.write_text(raw)
+                if malformed == "symlink":
+                    pending.unlink(); pending.symlink_to(path)
+                before = path.read_bytes(), pending.lstat().st_ino, pending.is_symlink()
+                with self.assertRaises((sibling.RunbookError, OSError)):
+                    sibling.pending_snapshot(context, reference, "architect")
+                self.assertEqual((path.read_bytes(), pending.lstat().st_ino, pending.is_symlink()), before)
+                self.assertFalse((context.project / ".planveyor.owner_answers.custody").exists())
+
+        # Bind a reopened QID to its newest canonical question epoch; an old
+        # same-text answer before that source is not the current sink.
+        context, path, pending, snapshot = seed(applied=False)
+        pending.unlink()  # Fixture setup, not an automatic product cleanup.
+        body = path.read_text().replace("## Evidence", "- [2026-10-03 12:02] (Owner -> Architect, id=Q101, status=closed)\n  > repeated\n"
+            "- [2026-10-03 12:03] (Architect -> Owner, id=Q101, status=open) Q: Reopened?\n\n## Evidence")
+        path.write_text(body)
+        with contextlib.redirect_stdout(io.StringIO()):
+            sibling.handle_answer(context, argparse.Namespace(text="repeated", question_id="Q101"))
+        reopened = sibling.pending_snapshot(context, reference, "architect")
+        self.assertIn("Reopened?", reopened["binding"]["source"])
+        with self.assertRaises(sibling.RunbookError):
+            sibling.acknowledge_owner_payload(context, reference, "architect", reopened)
+        path.write_text(path.read_text().replace("## Evidence", "- [2026-10-03 12:04] (Owner -> Architect, id=Q101, status=closed)\n  > repeated\n\n## Evidence"))
+        sibling.acknowledge_owner_payload(context, reference, "architect", reopened)
+        self.assertFalse(pending.exists())
+
+        context, path, pending, snapshot = seed(applied=False)
+        before = pending.read_bytes(), path.read_bytes()
+        with self.assertRaises(sibling.RunbookError):
+            sibling.acknowledge_owner_payload(context, reference, "architect", snapshot)
+        self.assertEqual((pending.read_bytes(), path.read_bytes()), before)
+        self.assertFalse((context.project / ".planveyor.owner_answers.custody").exists())
+
+        real_rename, real_link = os.rename, os.link
+        for window in ("before-claim-inode", "before-claim-bytes", "after-claim", "canonical-drift",
+                       "restore-occupied", "restore-error", "restore-then-replace"):
+            with self.subTest(window=window):
+                context, path, pending, snapshot = seed()
+                guard = context.project / ".planveyor.owner_answers.custody"
+                private = guard / "payload"
+                original = pending.read_bytes()
+                witness = []
+                captured_identity = []
+                def mutate_claim(source, destination, *args, **kwargs):
+                    self.assertEqual(Path(source), pending)
+                    self.assertEqual(Path(destination), private)
+                    self.assertEqual(stat.S_IMODE(guard.stat().st_mode), 0o700)
+                    witness.append(window)
+                    if window != "after-claim" and window != "canonical-drift":
+                        if window == "before-claim-bytes":
+                            pending.write_bytes(original + b"changed\n")
+                        else:
+                            replacement = context.project / "replacement"
+                            replacement.write_bytes(original)  # Same bytes, different inode.
+                            replacement.replace(pending)
+                    captured_identity[:] = [pending.stat().st_dev, pending.stat().st_ino]
+                    real_rename(source, destination, *args, **kwargs)
+                    if window in {"after-claim", "restore-occupied"}:
+                        pending.write_bytes(b"Public replacement must survive.\n")
+                    if window == "canonical-drift":
+                        path.write_text(path.read_text().replace("id=Q101, status=closed", "id=Q101, status=open"))
+                def mutate_restore(source, destination, *args, **kwargs):
+                    if window == "restore-error":
+                        witness.append("restore-error-injected")
+                        raise OSError(errno.EOPNOTSUPP, "fixture unsupported link")
+                    real_link(source, destination, *args, **kwargs)
+                    witness.append("real-restore-link")
+                    self.assertEqual(private.stat().st_ino, pending.stat().st_ino)
+                    if window == "restore-then-replace":
+                        replacement = context.project / "second-replacement"
+                        replacement.write_bytes(b"Second public replacement must survive.\n")
+                        replacement.replace(pending)
+                        witness.append("replacement-after-successful-link")
+                with mock.patch.object(sibling.os, "rename", side_effect=mutate_claim), \
+                     mock.patch.object(sibling.os, "link", side_effect=mutate_restore):
+                    with self.assertRaises(sibling.RunbookError):
+                        sibling.acknowledge_owner_payload(context, reference, "architect", snapshot)
+                self.assertIn(window, witness, "mutation hook must really execute")
+                self.assertTrue(private.is_file())
+                self.assertTrue(guard.is_dir())
+                self.assertEqual([private.stat().st_dev, private.stat().st_ino], captured_identity)
+                self.assertEqual(private.read_bytes(), original + (b"changed\n" if window == "before-claim-bytes" else b""))
+                if window in {"after-claim", "restore-occupied"}:
+                    self.assertEqual(pending.read_bytes(), b"Public replacement must survive.\n")
+                elif window == "restore-error":
+                    self.assertFalse(pending.exists())
+                    self.assertIn("restore-error-injected", witness)
+                elif window == "restore-then-replace":
+                    self.assertIn("replacement-after-successful-link", witness)
+                    self.assertEqual(pending.read_bytes(), b"Second public replacement must survive.\n")
+                else:
+                    self.assertIn("real-restore-link", witness)
+                    self.assertEqual(pending.stat().st_ino, private.stat().st_ino)
+                retained = private.read_bytes(), private.stat().st_ino, pending.read_bytes() if pending.exists() else None
+                for action in (lambda: sibling.pending_snapshot(context, reference, "architect"),
+                               lambda: sibling.write_owner_payload(context, reference, "coder", "new"),
+                               lambda: sibling.acknowledge_owner_payload(context, reference, "architect", snapshot),
+                               lambda: sibling.owner_clear(context),
+                               lambda: sibling.owner_legacy_for(context, "coder", reference, "consume"),
+                               lambda: sibling.owner_rewrite(context, reference, "docs/plans/new.md")):
+                    with self.assertRaisesRegex(sibling.RunbookError, "custody"): action()
+                self.assertEqual((private.read_bytes(), private.stat().st_ino, pending.read_bytes() if pending.exists() else None), retained)
+                print("F59_C1_OBSERVATION " + json.dumps({"case":window, "mutation_witness":witness,
+                    "claimed_identity":captured_identity, "private_identity":[private.stat().st_dev,private.stat().st_ino],
+                    "private_sha256":hashlib.sha256(private.read_bytes()).hexdigest(),
+                    "public_sha256":hashlib.sha256(pending.read_bytes()).hexdigest() if pending.exists() else None,
+                    "public_identity":[pending.stat().st_dev,pending.stat().st_ino] if pending.exists() else None,
+                    "guard_retained":guard.is_dir(), "busy_consumers_refused":6}, sort_keys=True))
+
+        # Original C1 counterexample by meaning: replace the public name after
+        # the final observer, immediately before the destructive operation.
+        context, path, pending, snapshot = seed()
+        private = context.project / ".planveyor.owner_answers.custody/payload"
+        final_witness = []
+        def replace_after_final_observer(target, *args, **kwargs):
+            self.assertEqual(target, private, "destructive unlink must never target public pathname")
+            pending.write_bytes(b"Replacement after final observer survives.\n")
+            final_witness.append("after-final-observer-before-private-unlink")
+            return real_unlink(target, *args, **kwargs)
+        with mock.patch.object(Path, "unlink", replace_after_final_observer):
+            sibling.acknowledge_owner_payload(context, reference, "architect", snapshot)
+        self.assertEqual(final_witness, ["after-final-observer-before-private-unlink"])
+        self.assertEqual(pending.read_bytes(), b"Replacement after final observer survives.\n")
+        print("F59_C1_OBSERVATION " + json.dumps({"case":"after-final-observer", "mutation_witness":final_witness,
+            "public_sha256":hashlib.sha256(pending.read_bytes()).hexdigest(), "public_retained":True,
+            "private_exists":private.exists(), "guard_exists":private.parent.exists()}, sort_keys=True))
+
+        for kind in ("empty", "payload", "file", "symlink"):
+            with self.subTest(guard=kind):
+                context, path, pending, snapshot = seed()
+                guard = context.project / ".planveyor.owner_answers.custody"
+                if kind == "file": guard.write_bytes(b"retained")
+                elif kind == "symlink": guard.symlink_to(path.parent, target_is_directory=True)
+                else:
+                    guard.mkdir(mode=0o700)
+                    if kind == "payload": (guard / "payload").write_bytes(b"retained")
+                before = pending.read_bytes(), path.read_bytes()
+                for action in (lambda: sibling.pending_snapshot(context, reference, "architect"),
+                               lambda: sibling.owner_clear(context),
+                               lambda: sibling.owner_legacy_for(context, "reviewer", reference, "peek"),
+                               lambda: sibling.owner_rewrite(context, reference, "docs/plans/new.md"),
+                               lambda: sibling.write_owner_payload(context, reference, "architect", "new", snapshot["binding"]),
+                               lambda: sibling.acknowledge_owner_payload(context, reference, "architect", snapshot)):
+                    with self.assertRaisesRegex(sibling.RunbookError, "custody"): action()
+                self.assertEqual((pending.read_bytes(), path.read_bytes()), before)
+                self.assertTrue(os.path.lexists(guard))
+
+        context, path, pending, snapshot = seed()
+        guard = context.project / ".planveyor.owner_answers.custody"
+        guard_read_witness = []
+        real_lstat = Path.lstat
+        def guard_appears_after_read(target, *args, **kwargs):
+            result = real_lstat(target, *args, **kwargs)
+            if target == pending and not guard_read_witness:
+                guard.mkdir(mode=0o700)
+                guard_read_witness.append("guard-after-read")
+            return result
+        with mock.patch.object(Path, "lstat", guard_appears_after_read):
+            with self.assertRaises(sibling.RunbookError): sibling.pending_snapshot(context, reference, "architect")
+        self.assertEqual(guard_read_witness, ["guard-after-read"])
+
 
     def test_initial_native_confirmation_does_not_invent_qid_or_status(self):
         self.write(questions="", status="Architect initial draft")
@@ -188,14 +414,46 @@ class OwnerAnswerTests(unittest.TestCase):
         self.assertIsNone(result["question_id"])
         self.assertEqual(self.plan.read_bytes(), before)
         self.assertIn(answer, (self.root / ".planveyor.owner_answers").read_text())
+        reference = str(self.plan.relative_to(self.root))
+        snapshot = sibling.pending_snapshot(self.context, reference, "architect")
+        self.plan.write_text(self.plan.read_text().replace("Architect initial draft", "Architect draft"))
+        with self.assertRaises(sibling.RunbookError):
+            sibling.acknowledge_owner_payload(self.context, reference, "architect", snapshot)
+        self.assertTrue((self.root / ".planveyor.owner_answers").exists())
+        self.plan.write_text(self.plan.read_text().replace("## Evidence",
+            "- [2026-10-03 12:01] (Owner, summary_sha256=" + snapshot["binding"]["source_sha256"] + ")\n  > " + answer + "\n\n## Evidence"))
+        sibling.acknowledge_owner_payload(self.context, reference, "architect", snapshot)
+        self.assertFalse((self.root / ".planveyor.owner_answers").exists())
+        self.assertNotIn("id=Q", self.plan.read_text())
 
     def test_machine_authority_question_only_delivers_native_payload(self):
-        self.write(meta='```json\n{"plan_meta":{"machine_authority_decision":{"confirmation":{"question_ref":"Q1"}}}}\n```')
+        from test_plan_lint import _fixture_required_machine_authority_decision, _write_fixture_required_machine_authority_plan
+        reference = str(self.plan.relative_to(self.root))
+        decision = _fixture_required_machine_authority_decision(plan_rel=reference, decision_id="mad-261129-2255-f59-fixture", route_id="bound-answer")
+        decision["owner_confirmation"]["state"] = "pending"
+        _write_fixture_required_machine_authority_plan(self.root, plan_rel=reference, decision=decision,
+                                                     status="Ready for Architect response")
+        text = self.plan.read_text()
+        text = text.replace("- [2026-08-14 18:21 MSK] (Owner -> Architect, id=Q5, blocker=no, needs_owner=no, status=closed) A: fixture\n", "")
+        self.plan.write_text(text)
+        initial = plan_status_oracle.oracle_result(self.plan)
+        self.assertNotEqual(initial.machine_authority_decision_state, "frozen_confirmed")
         before = self.plan.read_bytes()
-        self.answer("Owner actual decision")
+        self.answer("Owner actual decision", "Q5")
         self.assertEqual(self.plan.read_bytes(), before)
-        self.assertEqual(plan_status_oracle.owner_qna_readback(self.plan.read_text())[0], "open")
-        self.assertIn("Owner actual decision", (self.root / ".planveyor.owner_answers").read_text())
+        snapshot = sibling.pending_snapshot(self.context, reference, "architect")
+        self.assertEqual(snapshot["binding"]["authority_sha256"], plan_status_oracle.machine_authority_decision_sha256(decision))
+        decision["owner_confirmation"]["state"] = "confirmed"
+        text = self.plan.read_text().replace('"state": "pending"', '"state": "confirmed"')
+        text = text.replace("## Suggestions log", "- [2026-10-03 12:01] (Owner -> Architect, id=Q5, status=closed)\n  > Owner actual decision\n\n## Suggestions log")
+        self.plan.write_text(text)
+        actual = plan_status_oracle.oracle_result(self.plan)
+        self.assertEqual(actual.machine_authority_decision_state, "frozen_confirmed")
+        # Full real oracle, rather than AnswerContext's lightweight Q&A projection.
+        self.context.json_call = lambda *args: {"machine_authority_decision_state": actual.machine_authority_decision_state,
+            "machine_authority_decision_carrier_sha256": actual.machine_authority_decision_carrier_sha256}
+        sibling.acknowledge_owner_payload(self.context, reference, "architect", snapshot)
+        self.assertFalse((self.root / ".planveyor.owner_answers").exists())
 
     def test_drift_during_input_refuses_without_overwriting_new_bytes(self):
         original = self.context.before_effect
@@ -267,7 +525,8 @@ class PublicSiblingTests(unittest.TestCase):
         cls.env.update(HOME=os.fspath(cls.home), PATH=os.fspath(Path(sys.executable).parent) + os.pathsep + cls.env.get("PATH", ""))
         run(["git", "clone", "--quiet", "--no-local", os.fspath(ROOT), os.fspath(cls.runtime)], env=cls.env)
         changed = git(ROOT, "diff", "--name-only", "--diff-filter=AM").splitlines()
-        additions = ["scripts/sibling_runbook.py", "scripts/sibling_closeout.py"]
+        additions = ["scripts/sibling_runbook.py", "scripts/sibling_closeout.py",
+                     "docs/contract_notices/261129_2255_f59_manager_owner_answers.json"]
         additions += [os.fspath(path.relative_to(ROOT)) for path in (ROOT / "docs/contract_notices").glob("*human*sibling*.json")]
         for relative in dict.fromkeys(changed + additions):
             source = ROOT / relative
@@ -438,12 +697,67 @@ planveyor_arch() { print status-driven >> "$PLANVEYOR_CTX_ROOT/.fixture_role_cal
     def test_answer_through_attested_facade_serializes_actual_question(self):
         target = self.target("public-answer")
         reference = self.write_plan(target)
+        path = target / reference
+        path.write_text(path.read_text().replace("id=Q1", "id=Q101") + "- [2026-10-03 12:01] (Architect -> Owner, id=Q102, status=open) Q: Second question.\n")
         self.facade("--project", os.fspath(target), "sibling", "plan", reference)
-        result = self.facade("sibling", "answer", cwd=target, input_text="Actual Owner decision\n")
-        self.assertIn("Ответ сохранён", result.stdout)
-        state = plan_status_oracle.owner_qna_readback((target / reference).read_text())[0]
-        self.assertEqual(state, "clean")
-        self.assertIn("Actual Owner decision", (target / ".planveyor.owner_answers").read_text())
+        for qid, answer in (("Q101", "Actual Owner decision"), ("Q102", "Second Owner decision")):
+            with self.subTest(qid=qid):
+                before = path.read_bytes()
+                result = self.facade("sibling", "answer", qid, cwd=target, input_text=answer + "\n")
+                self.assertIn("Ответ сохранён", result.stdout)
+                self.assertEqual(path.read_bytes(), before)
+                pending = target / ".planveyor.owner_answers"
+                original = pending.read_bytes()
+                snapshot = self.facade("--project", os.fspath(target), "sibling", "--internal", "owner-read", "architect", reference).stdout.strip()
+                refused = self.facade("--project", os.fspath(target), "sibling", "--internal", "owner-ack", "architect", reference, snapshot, check=False)
+                self.assertNotEqual(refused.returncode, 0)
+                self.assertEqual(pending.read_bytes(), original)
+                path.write_text(path.read_text() + "- [2026-10-03 12:02] (Owner -> Architect, id=" + qid + ", status=closed)\n  > " + answer + "\n")
+                self.facade("--project", os.fspath(target), "sibling", "--internal", "owner-ack", "architect", reference, snapshot)
+                self.assertFalse(pending.exists())
+                self.assertFalse((target / ".planveyor.owner_answers.custody").exists())
+                self.assertEqual(path.read_text().count("  > " + answer), 1)
+                self.assertEqual([q.qid for q in plan_status_oracle.owner_qna_readback(path.read_text())[2]], ["Q102"] if qid == "Q101" else [])
+        self.facade("--project", os.fspath(target), "planveyor_owner_answers_set", "coder", reference, input_text="Late coder response\n")
+        body = self.facade("--project", os.fspath(target), "sibling", "--internal", "owner-for", "coder", reference, "peek").stdout
+        self.assertEqual(body, "Late coder response")
+        consumed = self.facade("--project", os.fspath(target), "sibling", "--internal", "owner-for", "coder", reference, "consume").stdout
+        self.assertEqual(consumed, body)
+        self.assertFalse((target / ".planveyor.owner_answers").exists())
+
+        for retained in (False, True):
+            with self.subTest(retained=retained):
+                fixture = self.target("public-guard-" + str(retained))
+                ref = self.write_plan(fixture)
+                self.facade("--project", os.fspath(fixture), "sibling", "plan", ref)
+                self.facade("--project", os.fspath(fixture), "sibling", "answer", "Q1", "--text", "Bound guard response")
+                token = self.facade("--project", os.fspath(fixture), "sibling", "--internal", "owner-read", "architect", ref).stdout.strip()
+                old = "docs/plans/261003_1201_decomposition_seed.md"
+                new = "docs/plans/261003_1202_promoted.md"
+                (fixture / old).write_bytes((fixture / ref).read_bytes())
+                guard = fixture / ".planveyor.owner_answers.custody"
+                guard.mkdir(mode=0o700)
+                if retained:
+                    (guard / "payload").write_bytes(b"Retained private Owner data.\n")
+                before = protected_inventory(fixture)
+                invocations = (("sibling", "answer", "Q1", "--text", "new"),
+                               ("planveyor_owner_answers_set", "coder", ref),
+                               ("planveyor_clear_owner_answers",),
+                               ("sibling", "--internal", "owner-read", "architect", ref),
+                               ("sibling", "--internal", "owner-manager-read", ref),
+                               ("sibling", "--internal", "owner-ack", "architect", ref, token),
+                               ("sibling", "--internal", "owner-for", "coder", ref, "consume"),
+                               ("sibling", "--internal", "owner-for", "reviewer", ref, "peek"),
+                               ("planveyor_decomposition_seed_promote", new, old))
+                for arguments in invocations:
+                    refused = self.facade("--project", os.fspath(fixture), *arguments, input_text="new\n", check=False)
+                    self.assertNotEqual(refused.returncode, 0, arguments)
+                    self.assertIn("custody", refused.stderr, arguments)
+                    self.assertEqual(protected_inventory(fixture), before)
+                print("F59_C1_OBSERVATION " + json.dumps({"case":"public-guard-retained" if retained else "public-guard-empty",
+                    "guard_retained":guard.is_dir(), "actual_producer_refusals":len(invocations),
+                    "protected_inventory_unchanged":protected_inventory(fixture)==before,
+                    "private_sha256":hashlib.sha256((guard / "payload").read_bytes()).hexdigest() if retained else None}, sort_keys=True))
 
     def test_missing_identity_does_not_create_target_or_candidate(self):
         target = self.root / "no-identity"
@@ -534,7 +848,9 @@ planveyor_arch() { print status-driven >> "$PLANVEYOR_CTX_ROOT/.fixture_role_cal
         self.facade("--project", os.fspath(target), "sibling", "plan", reference)
         result = self.facade("sibling", "answer", "Q1", "--text", "help", cwd=target)
         self.assertIn("Ответ сохранён", result.stdout)
-        self.assertIn("  > help\n", (target / reference).read_text())
+        self.assertNotIn("  > help\n", (target / reference).read_text())
+        self.assertIn("\n---\nhelp\n", (target / ".planveyor.owner_answers").read_text())
+        self.assertEqual(plan_status_oracle.owner_qna_readback((target / reference).read_text())[0], "open")
 
     def test_upgrade_from_outside_preserves_local_sections_and_selects_returned_plan(self):
         target = self.target("outside-upgrade")
@@ -594,7 +910,7 @@ print("sid=fixture")
 '''
 
 
-NATIVE_POLICY_FIXTURE_PROGRAM = '''import json, pathlib, re, sys
+NATIVE_POLICY_FIXTURE_PROGRAM = '''import base64, json, pathlib, re, sys
 argv = sys.argv[1:]
 stdin = sys.stdin.read() if argv and argv[-1] == "-" else ""
 payload = stdin if argv and argv[-1] == "-" else argv[-1]
@@ -610,13 +926,24 @@ if "resume" not in argv:
     count = sum(event["role"] == role and "resume" not in event["argv"] for event in previous)
     sid = sid[:-1] + str(int(sid[-1]) + count)
 print("session id: " + sid)
-if argv and argv[0] == "resume":
+if "resume" in argv:
     mode_path = root / ".fixture_native_mode"
     mode = mode_path.read_text().strip() if mode_path.exists() else "valid"
     if mode.startswith("drift"):
         runtime = pathlib.Path(re.search(r"^PLANVEYOR_RUNTIME_ROOT=(.+)$", header, re.MULTILINE).group(1))
         with (runtime / "scripts/sibling_runbook.py").open("a") as stream:
             stream.write("\\n# disposable client-boundary runtime drift\\n")
+    if mode == "answer-apply":
+        match = re.search(r"^(?:Owner answer snapshot \\(delivery data only\\): |OWNER_ANSWER_SNAPSHOT=)(.+)$", payload, re.MULTILINE)
+        snapshot = json.loads(base64.b64decode(match.group(1)))
+        plan = root / snapshot["plan"]
+        body = plan.read_text()
+        binding = snapshot["binding"]
+        label = "id=" + binding["question_id"] + ", status=closed" if binding["question_id"] else "summary_sha256=" + binding["source_sha256"]
+        entry = "- [2026-11-30 12:00] (Owner -> Architect, " + label + ")\\n"
+        entry += "".join("  > " + line + "\\n" for line in snapshot["body"].splitlines())
+        body += "\\n" + entry
+        plan.write_text(body)
     if mode in {"error", "drift-error"}:
         print("fixture permission/client failure", file=sys.stderr)
         raise SystemExit(39)
@@ -812,7 +1139,8 @@ class NativeSiblingCommitPolicyTests(unittest.TestCase):
         command = shell_loader_literal(self.runtime) + '\nplanveyor_source_runtime "$1" || exit $?\n_planveyor_role_prompt_body "$2" init\n'
         result = run(["/bin/zsh", "-fc", command, "approved-init-body",
                       os.fspath(self.runtime / "scripts/planveyor.zsh"), role.lower()],
-                     cwd=target, env=dict(self.env, PLANVEYOR_RUNTIME_ROOT=os.fspath(self.runtime)))
+                     cwd=target, env=dict(self.env, PLANVEYOR_ROOT=os.fspath(self.runtime),
+                                          PLANVEYOR_RUNTIME_ROOT=os.fspath(self.runtime)))
         header, body = self.payload_parts(result.stdout)
         self.assertEqual([line for line in header if line.startswith("PLANVEYOR_RUNTIME_ROOT=")],
                          ["PLANVEYOR_RUNTIME_ROOT=" + os.fspath(self.runtime)])
@@ -967,6 +1295,14 @@ class NativeSiblingCommitPolicyTests(unittest.TestCase):
         self.assertFalse((target / ".planveyor.planqueue.json").exists())
 
     def test_tui_invalid_plan_session_and_foreign_receipts_are_effect_free(self):
+        target, reference = self.tui_target("tui-initial-open-admitted")
+        path = target / reference
+        path.write_text(path.read_text().replace("Blocked", "Architect initial draft") +
+            "- [2026-11-30 12:00] (Architect -> Owner, id=Q101, status=open) Q: First?\n")
+        self.facade("sibling", "tui", cwd=target)
+        self.assertEqual(len(self.events(target)), 2)
+        self.assertIn("OWNER_INTERACTION_MODE=tui", self.events(target)[-1]["payload"])
+        self.assertEqual(plan_status_oracle.owner_qna_readback(path.read_text())[0], "open")
         for name in ("missing-plan", "malformed-plan", "malformed-session", "incompatible-mode", "open-qna"):
             with self.subTest(name=name):
                 target, reference = self.tui_target("tui-invalid-" + name)
@@ -1113,6 +1449,19 @@ class NativeSiblingCommitPolicyTests(unittest.TestCase):
         self.assertEqual(self.manager_receipt(target), identity)
         self.assertFalse((target / ".planveyor.planqueue.json").exists())
 
+        ordinary, ordinary_ref = self.tui_target("policy-manager-ordinary-owner-channel")
+        self.facade("--project", os.fspath(ordinary), "planveyor_owner_answers_set", "coder", ordinary_ref, input_text="Ordinary coder input\n")
+        pending = ordinary / ".planveyor.owner_answers"
+        saved = pending.read_bytes()
+        self.facade("sibling", "run", cwd=ordinary)
+        self.facade("sibling", "tui", cwd=ordinary)
+        self.assertEqual(pending.read_bytes(), saved)
+        self.assertEqual(len(self.events(ordinary)), 3)
+        for event in self.events(ordinary):
+            self.assertEqual(event["role"], "Manager")
+            self.assertNotIn("OWNER_ANSWER_SNAPSHOT=", event["payload"])
+            self.assertNotIn("Ordinary coder input", event["payload"])
+
     def test_tui_client_error_and_runtime_drift_preserve_native_outcome(self):
         source = self.runtime / "scripts/sibling_runbook.py"
         original = source.read_bytes()
@@ -1166,6 +1515,22 @@ class NativeSiblingCommitPolicyTests(unittest.TestCase):
         self.assertIn("[E_ARCH_REVIEW]", events[-1]["payload"])
         receipt = target / ".planveyor.init_runs/by_sid/11111111-1111-4111-8111-111111111111/meta.json"
         self.assertEqual(json.loads(receipt.read_text())["session_key"], "architect")
+        delivery, delivery_ref = self.selected("policy-architect-bound-delivery")
+        verbatim = r"Bound Owner response\n-n"
+        self.facade("sibling", "answer", "Q1", "--text", verbatim, cwd=delivery)
+        pending = delivery / ".planveyor.owner_answers"
+        original = pending.read_bytes()
+        for mode, expected_rc in (("error", 39), ("valid", 3)):
+            with self.subTest(delivery=mode):
+                (delivery / ".fixture_native_mode").write_text(mode)
+                refused = self.facade("sibling", "architect", cwd=delivery, check=False)
+                self.assertEqual(refused.returncode, expected_rc, refused.stderr)
+                self.assertEqual(pending.read_bytes(), original)
+        (delivery / ".fixture_native_mode").write_text("answer-apply")
+        self.facade("sibling", "architect", cwd=delivery)
+        self.assertFalse(pending.exists())
+        self.assertEqual((delivery / delivery_ref).read_text().count("  > " + verbatim), 1)
+        self.assertIn("Owner answers (verbatim):\n" + verbatim, self.events(delivery)[-1]["payload"])
 
     def test_actual_manager_bootstrap_resume_and_explicit_cycle_keep_current_policy(self):
         target, reference = self.selected("policy-manager", status="Blocked")

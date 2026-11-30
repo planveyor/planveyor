@@ -1,0 +1,634 @@
+{
+  "kind": "Текущий F59 proof; приёмка review не выполнена",
+  "generated_at": "2026-11-30T23:04:15.152544+03:00",
+  "overall_state": "primary_proof_completed",
+  "reason_code": "ok",
+  "ready_for_review": true,
+  "source_head": "bbf11a7a2b7b8e473951c4052f749b251fc42578",
+  "candidate_commit": "36c3330c7662857fe1556d1058c1d0a46820c351",
+  "candidate_root": ".tmp/f59-proof/runtime",
+  "candidate_clean_verified": true,
+  "source_target_count": 18,
+  "source_files_sha256_modes": {
+    "copier_template/.agents/skills/planveyor-plan-draft/SKILL.md": {
+      "sha256": "3ab871345e50977badd00cdd8d1b18c8940dcf316bbf7aca04b8c9a41539e0f8",
+      "mode": 420
+    },
+    "copier_template/docs/README.md.jinja": {
+      "sha256": "1bcfbccf81c0b322d691034febe009ab5abaaa52268fa370f5c259c9f9237da1",
+      "mode": 420
+    },
+    "copier_template/docs/tools/prompts/manager_collab_pipeline.md": {
+      "sha256": "e49e4dfe465d4d46d1e2a431b2fdd303fc42f5a01c44998b5ee303a6468b51ee",
+      "mode": 420
+    },
+    "docs/contract_notices/261129_2255_f59_manager_owner_answers.json": {
+      "sha256": "357c806ccc018556999bc7a3bb2ba6f7f91bb56dac44839c7eb4286c4248ef15",
+      "mode": 420
+    },
+    "docs/guides/launch-and-role-modes.md": {
+      "sha256": "30a87f3dad783611dcd1adb290926a632609e46f81184aa8fbaae0d163c8c4ea",
+      "mode": 420
+    },
+    "docs/guides/launch-and-role-modes.ru.md": {
+      "sha256": "766fee7183eddcc50f8fc910bd6c08c2fe7ad68e1ae633ee2a47a897d8497ad4",
+      "mode": 420
+    },
+    "docs/guides/learn/sibling-lifecycle.md": {
+      "sha256": "da8419318b539d186c295a52f7d56157c868227aacb12171a1dc9932679b52a4",
+      "mode": 420
+    },
+    "docs/guides/learn/sibling-lifecycle.ru.md": {
+      "sha256": "79dc903971f6f2808c8e3b2c1ac3f5285cb528080556ddaa3aa63cd7170f434b",
+      "mode": 420
+    },
+    "docs/guides/stack-sibling.md": {
+      "sha256": "bf6069e960ab77f0ceefa68dd6f09c496002d673403d0d0254f83a1dce249f79",
+      "mode": 420
+    },
+    "docs/guides/stack-sibling.ru.md": {
+      "sha256": "b4b751865434219dda791775c01eb8a81edb3b9444475e7e4d32d1127084d106",
+      "mode": 420
+    },
+    "docs/tools/prompts/manager_collab_pipeline.md": {
+      "sha256": "e49e4dfe465d4d46d1e2a431b2fdd303fc42f5a01c44998b5ee303a6468b51ee",
+      "mode": 420
+    },
+    "scripts/planveyor.zsh": {
+      "sha256": "b25f9fffde7b2bd6de2a222d31afc772d7e91582ea34abe971df0f0d5dd9f977",
+      "mode": 420
+    },
+    "scripts/planveyor/role_runtime.zsh": {
+      "sha256": "ddee0a1af1deb7fafe17d2858cb051285392aa6e1d182ce9740ea866fbc986d0",
+      "mode": 420
+    },
+    "scripts/sibling_runbook.py": {
+      "sha256": "aee431f5e312398f8e780a58157e5b18949eecbf5d3fc67889aa8b7f6e2d43c5",
+      "mode": 420
+    },
+    "scripts/test_manager_custom_pipeline_prompt_contract.py": {
+      "sha256": "b683ee545a33dd5b88456a07193b63925fb7345684998b94de3f6cef4fdf45ad",
+      "mode": 420
+    },
+    "scripts/test_sibling_contract_docs.py": {
+      "sha256": "923d4a55db1da430c7d2ef954eeb46b1671fca4627f09b698f2f0108b38c4578",
+      "mode": 420
+    },
+    "scripts/test_sibling_runbook.py": {
+      "sha256": "4212a8a3c69971e1d536b789d5dd11d7334820fc5d178129cdfed84396df645a",
+      "mode": 420
+    },
+    "skills/planveyor-plan-draft/SKILL.md": {
+      "sha256": "3ab871345e50977badd00cdd8d1b18c8940dcf316bbf7aca04b8c9a41539e0f8",
+      "mode": 420
+    },
+    "bin/planveyor": {
+      "sha256": "652bf17b81b34d1ba5a2ccc825a154632f3b1549a474ad4ae66ec2ee8e5563d0",
+      "mode": 493
+    },
+    "scripts/planveyor/session_init.zsh": {
+      "sha256": "cfa8b6d37d4bfa50f8136dbfd44ae0ad3245c80c57b666e0504978d97d13c40c",
+      "mode": 420
+    }
+  },
+  "candidate_snapshot_inputs_at_creation": 22,
+  "source_lifecycle_artifacts_after_snapshot": "Plan: append-only Evidence, закрытие I1, доказанные DoD и status handoff; code draft неизменен. Эти lifecycle artifacts отделены от 20 implementation/critical hashes.",
+  "environment": {
+    "python": "3.12.14 first PATH",
+    "helper_spelling": "python3 -B",
+    "cli": "0.172.0",
+    "auth": "Прежний external-configured auth source; без изменений",
+    "private_home": "<REDACTED>"
+  },
+  "cmd": {
+    "state": "completed",
+    "command_rcs": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "plan": "docs/plans/261129_2255_f59_fixture.md",
+    "status": "architect draft",
+    "qna": "clean",
+    "authority": "not_required",
+    "first_snapshot_at": "2026-11-30T16:33:24.147506+03:00",
+    "architect_terminal_before_snapshot": true,
+    "answers": [
+      {
+        "qid": "Q101",
+        "body": "F59 fixture answer one",
+        "canonical_count": 1
+      },
+      {
+        "qid": "Q102",
+        "body": "F59 fixture answer two",
+        "canonical_count": 1
+      }
+    ],
+    "pending_exists": false,
+    "custody_exists": false,
+    "head_unchanged": true,
+    "index_stages_unchanged": true,
+    "same_architect_thread": true,
+    "cancellation_used": false,
+    "raw_first_snapshot_sha256": "da807601a9f7a9483666c487d24b62f614efee7601e803393e425f55a7c60b1f",
+    "private_ids": "<REDACTED>"
+  },
+  "tui": {
+    "state": "completed",
+    "manager_init_rc": 0,
+    "preparation_resume_rc": 0,
+    "sibling_tui_started": true,
+    "business_command_rc": 0,
+    "business_outcome": "first_architect_draft_canonical_clean",
+    "reason_code": "ok",
+    "owner_I1_closed": true,
+    "trust_prepared_by_owner": true,
+    "global_config_changed_by_agent": false,
+    "same_manager_sid_project_plan": true,
+    "session_settings": {
+      "approval_policy": "on-request",
+      "approvals_reviewer": "user"
+    },
+    "root_control_header": [
+      "ROLE=Manager",
+      "OWNER_INTERACTION_MODE=tui",
+      "PLAN_PATH=docs/plans/261129_2255_f59_fixture.md",
+      "COMMIT_POLICY=native_existing"
+    ],
+    "first_snapshot_at": "2026-11-30T22:48:36.548256+03:00",
+    "architect_terminal_at": "2026-11-30T19:48:05.990Z",
+    "architect_terminal_before_snapshot": true,
+    "status": "architect draft",
+    "qna": "clean",
+    "authority": "not_required",
+    "answers": [
+      {
+        "qid": "Q101",
+        "body": "Q101: F59 fixture answer one",
+        "canonical_count": 1
+      },
+      {
+        "qid": "Q102",
+        "body": "F59 fixture answer two",
+        "canonical_count": 1
+      }
+    ],
+    "q101_selector_preserved_as_literal_body": true,
+    "pending_at_first_snapshot": true,
+    "pending_exists": false,
+    "custody_exists": false,
+    "head_unchanged": true,
+    "index_stages_unchanged": true,
+    "product_status_unchanged": true,
+    "same_architect_thread": true,
+    "interactive_stop_after_snapshot_and_ack": true,
+    "root_final_turn_status": "interrupted",
+    "architect_final_turn_status": "completed",
+    "post_stop_plan_equals_first_snapshot": true,
+    "raw_first_snapshot_sha256": "5cb62965e5919bdd8d0f77dd04051eeef12c6a04c78cbb1501c42a1e21d0d67c",
+    "journal_state": "sealed",
+    "private_ids": "<REDACTED>"
+  },
+  "dispatch": {
+    "primary_source": "Actual function/custom tool calls и typed SubAgentActivity",
+    "cmd_canonical_forbidden_targets": 0,
+    "cmd_censor_helper_or_prompt_reads": 0,
+    "cmd_same_architect_thread": true,
+    "message_body_visibility": "Native storage шифрует body; literal child-message headers не утверждаются",
+    "overall_AC6": "Подтверждён actual fresh/reused CMD/TUI windows и retained ordinary clean-path regressions",
+    "tui_canonical_forbidden_targets": 0,
+    "tui_censor_dispatch_helpers": 0,
+    "tui_root_censor_context_prompt_reads": 1,
+    "tui_architect_censor_command_calls": 0,
+    "tui_same_architect_thread": true,
+    "tui_fresh_architect_threads": 1,
+    "tui_semantic_architect_followups": 3
+  },
+  "targeted_checks": [
+    {
+      "label": "C1 prerequisite",
+      "count": 1,
+      "rc": 0,
+      "raw_sha256": "21d36e0c224690e8c25a8f987770d24a7f276ac077de3be79fe9f28c4dff9391",
+      "command_argv": [
+        "python3",
+        "-B",
+        "scripts/test_sibling_runbook.py",
+        "OwnerAnswerTests.test_initial_answer_preserves_pending_payload",
+        "-v"
+      ],
+      "raw_log": ".tmp/f59-proof/raw/current-c1.log",
+      "stream_capture": "combined stdout/stderr",
+      "command_ref": "PLAN_PATH::## Commands"
+    },
+    {
+      "label": "OwnerAnswerTests PublicSiblingTests",
+      "count": 27,
+      "rc": 0,
+      "raw_sha256": "4421b8059528ce088d71447e21c284a338aee0f3c06d4566ed3f5e69ce25a7e4",
+      "command_argv": [
+        "python3",
+        "-B",
+        "scripts/test_sibling_runbook.py",
+        "OwnerAnswerTests",
+        "PublicSiblingTests",
+        "-v"
+      ],
+      "raw_log": ".tmp/f59-proof/raw/final-public-tests.log",
+      "stream_capture": "combined stdout/stderr",
+      "command_ref": "PLAN_PATH::## Commands"
+    },
+    {
+      "label": "Native selected command; initial/open and actual Architect cases OK; body oracle environment failure",
+      "count": 3,
+      "rc": 1,
+      "raw_sha256": "bc4dc04dd0d1ea6c9f4b9a8fb21f4354a3c7d2ca889a5d20b35506df29708171",
+      "command_argv": [
+        "python3",
+        "-B",
+        "scripts/test_sibling_runbook.py",
+        "NativeSiblingCommitPolicyTests.test_tui_invalid_plan_session_and_foreign_receipts_are_effect_free",
+        "NativeSiblingCommitPolicyTests.test_tui_cmd_architect_and_direct_policy_sequence_ignores_ambient",
+        "NativeSiblingCommitPolicyTests.test_actual_architect_cold_init_and_reused_resume_get_current_human_policy",
+        "-v"
+      ],
+      "raw_log": ".tmp/f59-proof/raw/final-native-policy-tests.log",
+      "stream_capture": "combined stdout/stderr",
+      "command_ref": "PLAN_PATH::## Commands"
+    },
+    {
+      "label": "Corrected affected policy selector",
+      "count": 1,
+      "rc": 0,
+      "raw_sha256": "1dd9a91094c1f676bba90ff01f6ee2964cb98aa705da2acf997c962928981d8c",
+      "command_argv": [
+        "python3",
+        "-B",
+        "scripts/test_sibling_runbook.py",
+        "NativeSiblingCommitPolicyTests.test_tui_cmd_architect_and_direct_policy_sequence_ignores_ambient",
+        "-v"
+      ],
+      "raw_log": ".tmp/f59-proof/raw/current-native-policy-corrected.log",
+      "stream_capture": "combined stdout/stderr",
+      "command_ref": "PLAN_PATH::## Commands"
+    },
+    {
+      "label": "SiblingContractDocsTest after final lifecycle edit",
+      "count": 27,
+      "rc": 0,
+      "raw_sha256": "76d1f4431ca4ab8b6b594a482ac2cf1b261fe0a9de3a27b28f925c3c9a4eb3db",
+      "command_argv": [
+        "python3",
+        "-B",
+        "scripts/test_sibling_contract_docs.py",
+        "SiblingContractDocsTest",
+        "-v"
+      ],
+      "raw_log": ".tmp/f59-proof/raw/final-lifecycle-doc-tests.log",
+      "stream_capture": "combined stdout/stderr",
+      "command_ref": "PLAN_PATH::## Commands"
+    },
+    {
+      "label": "Prompt contract selected",
+      "count": 2,
+      "rc": 0,
+      "raw_sha256": "a1abb85e678876e05b0a692a0bae33b609dcb5078916504b8a89a8b0fa1b382c",
+      "command_argv": [
+        "python3",
+        "-B",
+        "scripts/test_manager_custom_pipeline_prompt_contract.py",
+        "ManagerCustomPipelinePromptContractTest.test_collab_manager_names_oracle_owner_qna_fields",
+        "ManagerCustomPipelinePromptContractTest.test_native_cold_explicit_plan_path_wins_over_cached_pointer",
+        "-v"
+      ],
+      "raw_log": ".tmp/f59-proof/raw/current-prompt.log",
+      "stream_capture": "combined stdout/stderr",
+      "command_ref": "PLAN_PATH::## Commands"
+    },
+    {
+      "label": "Close preview selected",
+      "count": 1,
+      "rc": 0,
+      "raw_sha256": "503453098b7c2337f5abdb9b5652b237af87d476422d8a6f5a9b25fb06a9ef70",
+      "command_argv": [
+        "python3",
+        "-B",
+        "scripts/test_sibling_closeout.py",
+        "SiblingCloseoutTests.test_preview_and_declined_gates_have_no_status_index_or_history_effects",
+        "-v"
+      ],
+      "raw_log": ".tmp/f59-proof/raw/current-close.log",
+      "stream_capture": "combined stdout/stderr",
+      "command_ref": "PLAN_PATH::## Commands"
+    },
+    {
+      "label": "Init capture fixture HOME",
+      "count": 1,
+      "rc": 0,
+      "raw_sha256": "a3536e21c9b4847b4f053d5dce4ea58c07f2a799dc019e3d82d3ffa4d19b7ec6",
+      "command_argv": [
+        "python3",
+        "-B",
+        "scripts/test_planveyor_init_capture.py",
+        "InitCaptureTests.test_manager_public_native_collab_resume_tui_and_custom_status_surfaces",
+        "-v"
+      ],
+      "raw_log": ".tmp/f59-proof/raw/current-init.log",
+      "stream_capture": "combined stdout/stderr",
+      "command_ref": "PLAN_PATH::## Commands",
+      "fixture_environment": "Provider-free declared fixture HOME; ambient PLANVEYOR_CODEX_HOME отсутствует только у этого fixture child. Actual live auth/config не менялись."
+    },
+    {
+      "label": "Trace extractor selected",
+      "count": 1,
+      "rc": 0,
+      "raw_sha256": "9e0d1dae63543df5b4c661f07ab59f3527966982908dcc2533e5b0da8639de55",
+      "command_argv": [
+        "python3",
+        "-B",
+        "scripts/test_planveyor_trace_extractor.py",
+        "PlanveyorTraceExtractorTests.test_extracts_run_receipts_collab_logs_and_review_artifacts",
+        "-v"
+      ],
+      "raw_log": ".tmp/f59-proof/raw/current-trace.log",
+      "stream_capture": "combined stdout/stderr",
+      "command_ref": "PLAN_PATH::## Commands"
+    },
+    {
+      "label": "Bare entrypoints selected",
+      "count": 2,
+      "rc": 0,
+      "raw_sha256": "311e4374129d1f3d8f40be7985c522faeec2e27aa565d144d442a09b711abcb9",
+      "command_argv": [
+        "python3",
+        "-B",
+        "scripts/test_planveyor_bare_entrypoints.py",
+        "BareEntrypointsDoctorTests.test_state_plan_and_owner_input_use_consumer_root",
+        "BareEntrypointsDoctorTests.test_role_session_root_failure_stops_before_init",
+        "-v"
+      ],
+      "raw_log": ".tmp/f59-proof/raw/current-bare.log",
+      "stream_capture": "combined stdout/stderr",
+      "command_ref": "PLAN_PATH::## Commands"
+    },
+    {
+      "label": "Router boundary selected",
+      "count": 2,
+      "rc": 0,
+      "raw_sha256": "339ef79f4faf82de1c316da4dcab046184f7a6a1fa2e870845bc06138524dbcd",
+      "command_argv": [
+        "python3",
+        "-B",
+        "scripts/test_planveyor_router_merge_boundary.py",
+        "RouterMergeBoundaryTests.test_collab_explicit_run_path_precedes_stale_cached_plan",
+        "RouterMergeBoundaryTests.test_collab_tui_runtime_pin_guard_epilogue_preserves_manager_rc",
+        "-v"
+      ],
+      "raw_log": ".tmp/f59-proof/raw/final-router-tests.log",
+      "stream_capture": "combined stdout/stderr",
+      "command_ref": "PLAN_PATH::## Commands"
+    },
+    {
+      "label": "Registration only",
+      "count": 3552,
+      "rc": 0,
+      "raw_sha256": "de30b23e714dba0586a7acfb2783957906cd47377c8c3c954a99aa1366e0db1c",
+      "command_argv": [
+        "python3",
+        "-B",
+        "scripts/run_test_shard.py",
+        "--check"
+      ],
+      "raw_log": ".tmp/f59-proof/raw/current-registration.log",
+      "stream_capture": "combined stdout/stderr",
+      "command_ref": "PLAN_PATH::## Commands"
+    }
+  ],
+  "native_failure_resolution": "Combined rc1 сохранён; affected selector повторно rc0 после fixture-bound child root fix. Первый/третий cases прошли по identical product sources.",
+  "public_classes_AST_lineage": {
+    "OwnerAnswerTests": {
+      "B": "a2b287656b1800a7bdc4e1d4bfd5b0e03a40bcd1649cf64297bd9c23ca0f10f3",
+      "current": "a2b287656b1800a7bdc4e1d4bfd5b0e03a40bcd1649cf64297bd9c23ca0f10f3"
+    },
+    "PublicSiblingTests": {
+      "B": "62e405e50ddcfea2dbbb099be09571ab15f1cf0aa0a356e2f05173acf751e37b",
+      "current": "62e405e50ddcfea2dbbb099be09571ab15f1cf0aa0a356e2f05173acf751e37b"
+    }
+  },
+  "c1_observations": [
+    {
+      "captured_identity": "<REDACTED>",
+      "captured_sha256": "aa75311098389530e883b5e30ed19c64d4a0c9deae713e0ed9171636a8606c6d",
+      "case": "normal-success",
+      "guard_exists": false,
+      "private_only_unlink": true,
+      "public_exists": false
+    },
+    {
+      "busy_consumers_refused": 6,
+      "case": "before-claim-inode",
+      "claimed_identity": "<REDACTED>",
+      "guard_retained": true,
+      "mutation_witness": [
+        "before-claim-inode",
+        "real-restore-link"
+      ],
+      "private_identity": "<REDACTED>",
+      "private_sha256": "0ca71ab11170c2cc414ce2e0828a9eae3d8115208bb4a17a6f82b4dfd5010f68",
+      "public_identity": "<REDACTED>",
+      "public_sha256": "0ca71ab11170c2cc414ce2e0828a9eae3d8115208bb4a17a6f82b4dfd5010f68",
+      "claimed_equals_private_identity": true,
+      "public_equals_private_identity": true
+    },
+    {
+      "busy_consumers_refused": 6,
+      "case": "before-claim-bytes",
+      "claimed_identity": "<REDACTED>",
+      "guard_retained": true,
+      "mutation_witness": [
+        "before-claim-bytes",
+        "real-restore-link"
+      ],
+      "private_identity": "<REDACTED>",
+      "private_sha256": "621108574eece9b09cd7378ff03d04d703b98dea9c472e645411b5f59b58617b",
+      "public_identity": "<REDACTED>",
+      "public_sha256": "621108574eece9b09cd7378ff03d04d703b98dea9c472e645411b5f59b58617b",
+      "claimed_equals_private_identity": true,
+      "public_equals_private_identity": true
+    },
+    {
+      "busy_consumers_refused": 6,
+      "case": "after-claim",
+      "claimed_identity": "<REDACTED>",
+      "guard_retained": true,
+      "mutation_witness": [
+        "after-claim"
+      ],
+      "private_identity": "<REDACTED>",
+      "private_sha256": "991cd15b329a886ff6f3752adfe9910a1836e854d7c262f1aa1773d51d0d8b50",
+      "public_identity": "<REDACTED>",
+      "public_sha256": "813eda8c609084a3a1a1b6df207874266e955ce589bc287dad13873146abd2e7",
+      "claimed_equals_private_identity": true,
+      "public_equals_private_identity": false
+    },
+    {
+      "busy_consumers_refused": 6,
+      "case": "canonical-drift",
+      "claimed_identity": "<REDACTED>",
+      "guard_retained": true,
+      "mutation_witness": [
+        "canonical-drift",
+        "real-restore-link"
+      ],
+      "private_identity": "<REDACTED>",
+      "private_sha256": "560e91f9d4b3d228cb7cd1d9615fb5942c92f6542cbafb3e40193af4db04a531",
+      "public_identity": "<REDACTED>",
+      "public_sha256": "560e91f9d4b3d228cb7cd1d9615fb5942c92f6542cbafb3e40193af4db04a531",
+      "claimed_equals_private_identity": true,
+      "public_equals_private_identity": true
+    },
+    {
+      "busy_consumers_refused": 6,
+      "case": "restore-occupied",
+      "claimed_identity": "<REDACTED>",
+      "guard_retained": true,
+      "mutation_witness": [
+        "restore-occupied"
+      ],
+      "private_identity": "<REDACTED>",
+      "private_sha256": "5b0d2f1ff5d84f2f4b0d509e912f56da6f5d744e5c3959edb9ba726c3180bd56",
+      "public_identity": "<REDACTED>",
+      "public_sha256": "813eda8c609084a3a1a1b6df207874266e955ce589bc287dad13873146abd2e7",
+      "claimed_equals_private_identity": true,
+      "public_equals_private_identity": false
+    },
+    {
+      "busy_consumers_refused": 6,
+      "case": "restore-error",
+      "claimed_identity": "<REDACTED>",
+      "guard_retained": true,
+      "mutation_witness": [
+        "restore-error",
+        "restore-error-injected"
+      ],
+      "private_identity": "<REDACTED>",
+      "private_sha256": "5a608e275a58e6909d2481f8125d6d7742d33ed428908cdb948d01145b330906",
+      "public_identity": null,
+      "public_sha256": null,
+      "claimed_equals_private_identity": true,
+      "public_equals_private_identity": false
+    },
+    {
+      "busy_consumers_refused": 6,
+      "case": "restore-then-replace",
+      "claimed_identity": "<REDACTED>",
+      "guard_retained": true,
+      "mutation_witness": [
+        "restore-then-replace",
+        "real-restore-link",
+        "replacement-after-successful-link"
+      ],
+      "private_identity": "<REDACTED>",
+      "private_sha256": "d53201374c1cdc310b1428c20b3f9fa514e7700ee112cb20c2246e408d73dd2c",
+      "public_identity": "<REDACTED>",
+      "public_sha256": "30321dfa17fd17b6224b967b2ff3be39d2ab31bb7222dd1eb0ec11ba6c0c546f",
+      "claimed_equals_private_identity": true,
+      "public_equals_private_identity": false
+    },
+    {
+      "case": "after-final-observer",
+      "guard_exists": false,
+      "mutation_witness": [
+        "after-final-observer-before-private-unlink"
+      ],
+      "private_exists": false,
+      "public_retained": true,
+      "public_sha256": "3d9b00b1815409e3b3761cc0fae463f4e4e4babe899b0b6fd6715cd0a0d8d26c"
+    },
+    {
+      "actual_producer_refusals": 9,
+      "case": "public-guard-empty",
+      "guard_retained": true,
+      "private_sha256": null,
+      "protected_inventory_unchanged": true
+    },
+    {
+      "actual_producer_refusals": 9,
+      "case": "public-guard-retained",
+      "guard_retained": true,
+      "private_sha256": "88cc901e888b5367af0328e0ec2cdc8a5041a0f1c95285d049c3d805df678696",
+      "protected_inventory_unchanged": true
+    }
+  ],
+  "limits": [
+    "Current Reviewer/Architect acceptance не выполнялась",
+    "Hostile mutation собственного private namespace/inode тем же UID исключена",
+    "Power-loss durability исключена",
+    "Automatic retained-state recovery не реализован",
+    "TUI root read-only CENSOR context отмечен явно; execution/dispatch не выполнялись; literal encrypted child headers не реконструировались"
+  ],
+  "preparation_history": {
+    "A": "840dab85bd85934c3c5aa12a8c279832eed63ff9 (pre-fix; current acceptance не заявляется)",
+    "B": "072d68347010f8a8c4bbcb49f11bf246f32bf140",
+    "C": "dd7c6c6ef08fc556b4c35f714425a9061fd3527a (pre-live directory сохранён)",
+    "D": "68abb1edaa3aee2b47b3a153cd0f507f3d8bfe64 (pre-live directory сохранён)",
+    "E": "36c3330c7662857fe1556d1058c1d0a46820c351",
+    "repeat_before_live_only": true,
+    "E_init_cache_conflict": "Параллельный Copier ref update отказал CMD; target отсутствовал. После TUI init exact CMD init повторён последовательно, rc0; cache repair не выполнялся",
+    "live_chain_reseeded": false
+  },
+  "raw_evidence": {
+    "directory": ".tmp/f59-proof/raw",
+    "privacy": "Uncommitted local evidence; actual local paths/SID/identities остаются private",
+    "cmd_journal_sha256": "32407c484b7b3410b7c7d41216fade30392663b96415175f17d0650ed2fd91ec",
+    "tui_journal_state": "Запечатан после business snapshot/ack и штатного интерактивного выхода",
+    "tui_journal_sha256": "a6c998f9b0b02eea665e9e85dadf10c626aaf2229b95e6a2aa5168241e7d868c",
+    "primary_toolcall_only_extraction": true,
+    "tui_files_sha256": {
+      "tui-all.tool-calls.json": "bfc687c3dd45cbca1a57ab3a523502f433bbfdb32aa1f9839528fead8d96fa0d",
+      "tui-all.subagent-activities.json": "ff0b01e1546d7e4b9928feb20a4488320eab63c5225a7acdcc876690f91d8c6c",
+      "tui-business.tool-results.json": "86b7630aec9f2e4352339a1a3c9f3a471b559b129404e0cc598b087bd7fdd72d",
+      "tui-architect.tool-calls.json": "74dc7a7340640ec3560c671a6aacd34d710a16922f3b4a1a87df982547efd42d",
+      "tui-first-draft.state.json": "256ee5cadc372240e7e398ee075e04f88d25f523cf717742f6da4b05675d8cdf",
+      "tui-first-draft.oracle.json": "c2ebc8b170a32aadc9ed54d05651491ae7f91eebf2ba31523101386667240b89",
+      "tui-after-ack.state.json": "0a1a8b2e331333769490e91ed7a9e05dcb44ced4e83be7271c4fe3cd426e2a82",
+      "tui-final.git.json": "80729b96fadbc893b7700e62f988dac68bc768c30ca69a3a2e3f9e49199b495e",
+      "tui-read-thread-manager.json": "4c7a02ac11d7296301a2a84b84d07ccb20572d9dfb485f6b59a9fe7b8e777fc6",
+      "tui-read-thread-architect.json": "d504f121ea4305584845456c8ea24a0c9b78485bc88e8736928fc195999e1ebf"
+    }
+  },
+  "assets": {
+    "cmd.calls.txt": "16ac7042859c480856be7dee71c3de896eaa3182e563c7aea396a5d8cb28ade8",
+    "tui.states.md": "05fb3657b9fa382bccb66fac55bdf0aa2c9203550919e777a2f02330ff6eb2a3",
+    "doc-checks.txt": "bcfa0b642e7a4c97ef0d0ca2b10c0da6c646e023b5dc1001397bdca06c05c5c9",
+    "cmd.states.md": "e5afc67e919198d86ac5be69795e98685a8fb8f4086c93aca34c584affdd5424",
+    "tui.calls.txt": "ce935bd2034214fcf6a9518790f543188fb61cb2b635873405951f3883de4c5c",
+    "targeted-tests.txt": "5fc74ed0482b2452c03fbcab4c731de218cb8e553eaaaea32d9cb5573b1da127",
+    "dispatch-observations.md": "d97f6cacc8a122d48b5f8b170ead3147f433e82d04e166d15dbcf5e5bff61658"
+  },
+  "post_write_gates": {
+    "state": "completed",
+    "scoped_artifact_checks_rc": 0,
+    "exact_external_plan_lint_rc": 0,
+    "current_oracle_rc": 0,
+    "inventory_only_scope_check_rc": 0,
+    "privacy_hash_source_parity_rc": 0,
+    "git_diff_check_rc": 0,
+    "TUI_acceptance": "primary canonical proof completed; independent review pending"
+  },
+  "native_unaffected_method_AST_lineage": {
+    "test_tui_invalid_plan_session_and_foreign_receipts_are_effect_free": {
+      "B": "b9976a3883bf1cd02aa034a34060f45238c161efa7d856579bc385ced713910c",
+      "current": "b9976a3883bf1cd02aa034a34060f45238c161efa7d856579bc385ced713910c"
+    },
+    "test_actual_architect_cold_init_and_reused_resume_get_current_human_policy": {
+      "B": "d9b0fff824d76e552543f69af47b0077f597f269a1d5ff7c502688b5ef70d40e",
+      "current": "d9b0fff824d76e552543f69af47b0077f597f269a1d5ff7c502688b5ef70d40e"
+    }
+  }
+}

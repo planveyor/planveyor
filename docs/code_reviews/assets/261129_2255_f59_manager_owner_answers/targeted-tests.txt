@@ -1,0 +1,33 @@
+Адресные проверки: selected outcomes завершены; обязательные actual CMD/TUI canonical proofs завершены, I1 закрыт. Independent review acceptance остаётся отдельным gate.
+
+C1 prerequisite: rc=0, count=1, elapsed=0.056s
+OwnerAnswerTests PublicSiblingTests: rc=0, count=27, elapsed=1531.754s
+Native selected command; initial/open and actual Architect cases OK; body oracle environment failure: rc=1, count=3, elapsed=2237.578s
+Corrected affected policy selector: rc=0, count=1, elapsed=978.707s
+SiblingContractDocsTest after final lifecycle edit: rc=0, count=27, elapsed=3.569s
+Prompt contract selected: rc=0, count=2, elapsed=0.001s
+Close preview selected: rc=0, count=1, elapsed=0.125s
+Init capture fixture HOME: rc=0, count=1, elapsed=87.845s
+Trace extractor selected: rc=0, count=1, elapsed=0.014s
+Bare entrypoints selected: rc=0, count=2, elapsed=1.810s
+Router boundary selected: rc=0, count=2, elapsed=60.126s
+Registration only: rc=0, count=3552
+
+Native combined invocation сохранён с rc=1: первый и третий selected cases прошли; policy sequence отказал в direct body oracle с runtime_environment_split_brain. Actual read-only replay: inherited PLANVEYOR_ROOT дал rc=2, тот же fixture-bound child root — rc=0. Existing approved_init_body теперь связывает оба root fields своего fixture; corrected affected selector прошёл с rc=0. Assertions и runtime guard сохранены. Product producers побайтно одинаковы в B/D/E; старые pre-C1/candidate A результаты не используются как current acceptance.
+
+Provider-free init test использует объявленный fixture HOME без inherited внешнего PLANVEYOR_CODEX_HOME. Actual live clients сохраняют прежний configured auth source.
+
+Контрпример C1 сохранён по смыслу: actual public replacement непосредственно перед private unlink, явный mutation witness и сохранённый public объект. Hook проверяет private destructive target; public unlink не проходит незаметно.
+
+Наблюдения C1: private identities скрыты; равенства вычислены до редактирования представления:
+{"captured_identity": "<REDACTED>", "captured_sha256": "aa75311098389530e883b5e30ed19c64d4a0c9deae713e0ed9171636a8606c6d", "case": "normal-success", "guard_exists": false, "private_only_unlink": true, "public_exists": false}
+{"busy_consumers_refused": 6, "case": "before-claim-inode", "claimed_equals_private_identity": true, "claimed_identity": "<REDACTED>", "guard_retained": true, "mutation_witness": ["before-claim-inode", "real-restore-link"], "private_identity": "<REDACTED>", "private_sha256": "0ca71ab11170c2cc414ce2e0828a9eae3d8115208bb4a17a6f82b4dfd5010f68", "public_equals_private_identity": true, "public_identity": "<REDACTED>", "public_sha256": "0ca71ab11170c2cc414ce2e0828a9eae3d8115208bb4a17a6f82b4dfd5010f68"}
+{"busy_consumers_refused": 6, "case": "before-claim-bytes", "claimed_equals_private_identity": true, "claimed_identity": "<REDACTED>", "guard_retained": true, "mutation_witness": ["before-claim-bytes", "real-restore-link"], "private_identity": "<REDACTED>", "private_sha256": "621108574eece9b09cd7378ff03d04d703b98dea9c472e645411b5f59b58617b", "public_equals_private_identity": true, "public_identity": "<REDACTED>", "public_sha256": "621108574eece9b09cd7378ff03d04d703b98dea9c472e645411b5f59b58617b"}
+{"busy_consumers_refused": 6, "case": "after-claim", "claimed_equals_private_identity": true, "claimed_identity": "<REDACTED>", "guard_retained": true, "mutation_witness": ["after-claim"], "private_identity": "<REDACTED>", "private_sha256": "991cd15b329a886ff6f3752adfe9910a1836e854d7c262f1aa1773d51d0d8b50", "public_equals_private_identity": false, "public_identity": "<REDACTED>", "public_sha256": "813eda8c609084a3a1a1b6df207874266e955ce589bc287dad13873146abd2e7"}
+{"busy_consumers_refused": 6, "case": "canonical-drift", "claimed_equals_private_identity": true, "claimed_identity": "<REDACTED>", "guard_retained": true, "mutation_witness": ["canonical-drift", "real-restore-link"], "private_identity": "<REDACTED>", "private_sha256": "560e91f9d4b3d228cb7cd1d9615fb5942c92f6542cbafb3e40193af4db04a531", "public_equals_private_identity": true, "public_identity": "<REDACTED>", "public_sha256": "560e91f9d4b3d228cb7cd1d9615fb5942c92f6542cbafb3e40193af4db04a531"}
+{"busy_consumers_refused": 6, "case": "restore-occupied", "claimed_equals_private_identity": true, "claimed_identity": "<REDACTED>", "guard_retained": true, "mutation_witness": ["restore-occupied"], "private_identity": "<REDACTED>", "private_sha256": "5b0d2f1ff5d84f2f4b0d509e912f56da6f5d744e5c3959edb9ba726c3180bd56", "public_equals_private_identity": false, "public_identity": "<REDACTED>", "public_sha256": "813eda8c609084a3a1a1b6df207874266e955ce589bc287dad13873146abd2e7"}
+{"busy_consumers_refused": 6, "case": "restore-error", "claimed_equals_private_identity": true, "claimed_identity": "<REDACTED>", "guard_retained": true, "mutation_witness": ["restore-error", "restore-error-injected"], "private_identity": "<REDACTED>", "private_sha256": "5a608e275a58e6909d2481f8125d6d7742d33ed428908cdb948d01145b330906", "public_equals_private_identity": false, "public_identity": null, "public_sha256": null}
+{"busy_consumers_refused": 6, "case": "restore-then-replace", "claimed_equals_private_identity": true, "claimed_identity": "<REDACTED>", "guard_retained": true, "mutation_witness": ["restore-then-replace", "real-restore-link", "replacement-after-successful-link"], "private_identity": "<REDACTED>", "private_sha256": "d53201374c1cdc310b1428c20b3f9fa514e7700ee112cb20c2246e408d73dd2c", "public_equals_private_identity": false, "public_identity": "<REDACTED>", "public_sha256": "30321dfa17fd17b6224b967b2ff3be39d2ab31bb7222dd1eb0ec11ba6c0c546f"}
+{"case": "after-final-observer", "guard_exists": false, "mutation_witness": ["after-final-observer-before-private-unlink"], "private_exists": false, "public_retained": true, "public_sha256": "3d9b00b1815409e3b3761cc0fae463f4e4e4babe899b0b6fd6715cd0a0d8d26c"}
+{"actual_producer_refusals": 9, "case": "public-guard-empty", "guard_retained": true, "private_sha256": null, "protected_inventory_unchanged": true}
+{"actual_producer_refusals": 9, "case": "public-guard-retained", "guard_retained": true, "private_sha256": "88cc901e888b5367af0328e0ec2cdc8a5041a0f1c95285d049c3d805df678696", "protected_inventory_unchanged": true}

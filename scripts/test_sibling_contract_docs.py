@@ -538,6 +538,7 @@ class SiblingContractDocsTest(unittest.TestCase):
             (
                 str(copier),
                 "copy",
+                "--vcs-ref=HEAD",
                 "--trust",
                 "--defaults",
                 "--data",
@@ -728,6 +729,17 @@ class SiblingContractDocsTest(unittest.TestCase):
         self.assertIn("zero findings are allowed", texts["en"])
         self.assertIn("Theoretical readiness does not prove a live pass", texts["en"])
         self.assertIn("trace of all calls, inputs, stdout/stderr, exit codes", texts["en"])
+        notice = ROOT / "docs/contract_notices/261129_2255_f59_manager_owner_answers.json"
+        value = json.loads(notice.read_text())
+        self.assertEqual(set(value), {"summary", "contract_changes", "engine_changes", "sibling_actions", "checks"})
+        consumer_contract.validate_notice(value, str(notice))
+        for text in texts.values():
+            self.assertIn(".planveyor.owner_answers.custody", text)
+        self.assertTrue(any("C1:" in row for row in value["contract_changes"]))
+        self.assertIn("только Architect", texts["ru"])
+        self.assertIn("only Architect", texts["en"])
+        self.assertNotIn("while the plan has open Owner questions, `planveyor sibling tui` refuses", texts["en"])
+        self.assertNotIn("пока в плане есть открытые вопросы к Owner, `planveyor sibling tui` отказывает", texts["ru"])
         for language, text in texts.items():
             with self.subTest(language=language):
                 for command in ("init", "plan", "architect", "answer", "run", "close", "ready"):

@@ -1,4 +1,4 @@
-<!-- i18n: pair=docs/guides/launch-and-role-modes.md pair-sha256=092a1400a999176fa61297b8225dec236dd32d36e8cec8a659f344b25d334812 self-sha256=66beb4ce4151ff52b1b1cab5cefaa19d26c9ce62c0bfd592623dbb7b4e217472 -->
+<!-- i18n: pair=docs/guides/launch-and-role-modes.md pair-sha256=30a87f3dad783611dcd1adb290926a632609e46f81184aa8fbaae0d163c8c4ea self-sha256=61ea353b03c0160351dd2838621f2b478e1f016fd236b13b138a89ceeed5ad69 -->
 # Запуск и режимы ролей
 
 [English](launch-and-role-modes.md) · **Русский**
@@ -7,7 +7,11 @@ Planveyor запускается из своего физического кор
 
 До первой публичной команды проверьте, что доступен `git`, Planveyor лежит в физической копии Git-репозитория и `HEAD` указывает на коммит. Фасад выполняет эту предварительную проверку до разбора `--project` и до `planveyor_entry_doctor`. Doctor не может восстановить или обойти среду Git, которая эту проверку не прошла.
 
+При отказе потребления каталог `.planveyor.owner_answers.custody` и его private payload сохраняются, даже если восстановлена публичная hard link. Это одна доставка: busy/retained guard блокирует новый ответ, чтение, подтверждение, clear и изменение адресации. Не удаляйте каталог и не повторяйте команды автоматически; сохраните диагностику для отдельного явного операторского разбора. Успешный путь удаляет только проверенный private объект после канонической записи ответа.
+
 ## Выбор проекта
+
+Manager сам начинает выбранный начальный черновик. При открытом Owner Q&A он подготавливает и вызывает только Architect; остальные роли и CENSOR ждут fresh canonical clean readback. В консоли отвечайте через `sibling answer QID` и повторяйте `sibling run`; в TUI отвечайте в том же окне. Привязанный pending input сохраняется при сбое клиента и удаляется только после проверки канонического применения. Отдельный `sibling architect` остаётся совместимым. Проверки сессии и описанные ниже политики коммита сохраняются.
 
 Без `--project` команда работает с самим Planveyor. Чтобы работать с проектом, передайте его абсолютный канонический путь **до** публичной команды:
 
@@ -172,7 +176,7 @@ planveyor_reviewer_code_contracts_init
 
 ## Настройка Codex
 
-Оба поддерживаемых режима sibling работают через Codex CLI: режим TUI (`planveyor sibling tui`, которая вызывает `planveyor_manager_collab_tui`) и ручной режим в консоли (`planveyor sibling architect` и `planveyor sibling run`). В режиме TUI и в `run` Manager поднимает пять агентов Codex в режиме native/collab. Planveyor запускает Codex с Codex home из `PLANVEYOR_CODEX_HOME`, а если переменная не задана, — с `~/.codex` и берёт настройки из `config.toml` этого каталога. В доверенном проекте Codex применяет и проектный каталог `.codex/`, см. раздел [«Проектный каталог `.codex/`»](#проектный-каталог-codex). Сам Planveyor эти файлы не создаёт и не меняет: всё, что описано ниже, настраиваете вы.
+Оба поддерживаемых режима sibling работают через Codex CLI: режим TUI (`planveyor sibling tui`, которая вызывает `planveyor_manager_collab_tui`) и ручной режим в консоли (`planveyor sibling architect` и `planveyor sibling run`). В режиме TUI и в `run` Manager поднимает нужные native/collab роли; открытый Owner Q&A допускает только Architect до canonical clean readback. Planveyor запускает Codex с Codex home из `PLANVEYOR_CODEX_HOME`, а если переменная не задана, — с `~/.codex` и берёт настройки из `config.toml` этого каталога. В доверенном проекте Codex применяет и проектный каталог `.codex/`, см. раздел [«Проектный каталог `.codex/`»](#проектный-каталог-codex). Сам Planveyor эти файлы не создаёт и не меняет: всё, что описано ниже, настраиваете вы.
 
 При отдельном запуске ролей и в пошаговом режиме Manager действует уже сделанный выбор агентного харнеса: Planner и обе линии Reviewer допускают `claude`, а Architect, Coder и Manager — `codex`. Выбор задаётся командой `planveyor_runner_set <role> <runner>`, и обе линии Reviewer берут выбор роли `reviewer`. Для Claude нужны установленный CLI и его обычная внешняя аутентификация. Команду, модель и уровень рассуждения задают `PLANVEYOR_CLAUDE_COMMAND`, `PLANVEYOR_CLAUDE_MODEL` и `PLANVEYOR_CLAUDE_EFFORT`. Этот выбор не меняет агентов Codex в режиме collab и не добавляет в `sibling run` транспорт Claude.
 

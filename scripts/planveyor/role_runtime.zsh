@@ -5060,19 +5060,23 @@ planveyor_arch() {
   [[ -n "${codex_profile//[[:space:]]/}" ]] && codex_profile_args=(-p "$codex_profile")
   local status_pre
   local status_pre_value
-  local owner_answers
+  local owner_answers owner_answer_snapshot=""
 
   pushd "$root" >/dev/null || return 1
   status_pre="$(planveyor_status_line "$plan_path")" || { popd >/dev/null; return 1; }
   status_pre_value="$(_planveyor_extract_status_value "$status_pre" 2>/dev/null || true)"
   echo "Plan status (pre): ${status_pre}" >&2
 
-  owner_answers="$(_planveyor_consume_owner_answers_for architect "$plan_path")"
+  owner_answer_snapshot="$(_planveyor_owner_answer_snapshot "$plan_path")" || { local answer_rc=$?; popd >/dev/null; return $answer_rc; }
+  owner_answers="$(_planveyor_owner_answer_body "$owner_answer_snapshot")" || { local answer_rc=$?; popd >/dev/null; return $answer_rc; }
   local payload=""
   payload="$({ echo "ROLE=Architect"; echo "PLAN_PATH=${plan_path}"; echo "PRE_STATUS_LINE=${status_pre}"; [[ -n "${pybin//[[:space:]]/}" ]] && echo "PYBIN=${pybin}"; printf '%s\n' "$prompt_body"; \
-    if [[ -n "${owner_answers//[[:space:]]/}" ]]; then echo ""; echo "Owner answers (out-of-band):"; echo "${owner_answers}"; fi; })"
+    if [[ -n "${owner_answers//[[:space:]]/}" ]]; then echo ""; echo "Owner answer snapshot (delivery data only): ${owner_answer_snapshot}"; echo "Owner answers (verbatim):"; printf '%s\n' "$owner_answers"; echo "Architect: write this exact answer once in canonical Q&A as (Owner -> Architect, id=<bound QID>, status=closed), with each verbatim line prefixed by two spaces and >. For summary without QID use (Owner, summary_sha256=<bound source_sha256>) and the same quoted body; never invent a QID. Reserved confirmation remains Architect-owned. A status transition alone is not acknowledgement."; fi; })"
   printf '%s\n' "$payload" | _planveyor_with_role_env architect "$pybin" _planveyor_codex exec -c 'approval_policy="never"' --sandbox workspace-write "${codex_profile_args[@]}" resume "${sid}" -
   local rc=$?
+  if (( rc == 0 )) && [[ -n "$owner_answer_snapshot" ]]; then
+    _planveyor_owner_answer_ack "$plan_path" "$owner_answer_snapshot" || rc=$?
+  fi
 
   local status_post
   local status_post_value
@@ -5114,19 +5118,23 @@ planveyor_arch_initial() {
   [[ -n "${codex_profile//[[:space:]]/}" ]] && codex_profile_args=(-p "$codex_profile")
   local status_pre
   local status_pre_value
-  local owner_answers
+  local owner_answers owner_answer_snapshot=""
 
   pushd "$root" >/dev/null || return 1
   status_pre="$(planveyor_status_line "$plan_path")" || { popd >/dev/null; return 1; }
   status_pre_value="$(_planveyor_extract_status_value "$status_pre" 2>/dev/null || true)"
   echo "Plan status (pre): ${status_pre}" >&2
 
-  owner_answers="$(_planveyor_consume_owner_answers_for architect "$plan_path")"
+  owner_answer_snapshot="$(_planveyor_owner_answer_snapshot "$plan_path")" || { local answer_rc=$?; popd >/dev/null; return $answer_rc; }
+  owner_answers="$(_planveyor_owner_answer_body "$owner_answer_snapshot")" || { local answer_rc=$?; popd >/dev/null; return $answer_rc; }
   local payload=""
   payload="$({ echo "ROLE=Architect"; echo "PLAN_PATH=${plan_path}"; echo "PRE_STATUS_LINE=${status_pre}"; [[ -n "${pybin//[[:space:]]/}" ]] && echo "PYBIN=${pybin}"; printf '%s\n' "$prompt_body"; \
-    if [[ -n "${owner_answers//[[:space:]]/}" ]]; then echo ""; echo "Owner answers (out-of-band):"; echo "${owner_answers}"; fi; })"
+    if [[ -n "${owner_answers//[[:space:]]/}" ]]; then echo ""; echo "Owner answer snapshot (delivery data only): ${owner_answer_snapshot}"; echo "Owner answers (verbatim):"; printf '%s\n' "$owner_answers"; echo "Architect: write this exact answer once in canonical Q&A as (Owner -> Architect, id=<bound QID>, status=closed), with each verbatim line prefixed by two spaces and >. For summary without QID use (Owner, summary_sha256=<bound source_sha256>) and the same quoted body; never invent a QID. Reserved confirmation remains Architect-owned. A status transition alone is not acknowledgement."; fi; })"
   printf '%s\n' "$payload" | _planveyor_with_role_env architect "$pybin" _planveyor_codex exec -c 'approval_policy="never"' --sandbox workspace-write "${codex_profile_args[@]}" resume "${sid}" -
   local rc=$?
+  if (( rc == 0 )) && [[ -n "$owner_answer_snapshot" ]]; then
+    _planveyor_owner_answer_ack "$plan_path" "$owner_answer_snapshot" || rc=$?
+  fi
 
   local status_post
   local status_post_value
@@ -5175,10 +5183,10 @@ planveyor_arch_censor() {
   status_pre_value="$(_planveyor_extract_status_value "$status_pre" 2>/dev/null || true)"
   echo "Plan status (pre): ${status_pre}" >&2
 
-  owner_answers="$(_planveyor_peek_owner_answers_for architect "$plan_path")"
+  owner_answers="$(_planveyor_peek_owner_answers_for architect "$plan_path")" || { local answer_rc=$?; popd >/dev/null; return $answer_rc; }
   local payload=""
   payload="$({ echo "ROLE=Architect"; echo "PLAN_PATH=${plan_path}"; echo "PRE_STATUS_LINE=${status_pre}"; [[ -n "${pybin//[[:space:]]/}" ]] && echo "PYBIN=${pybin}"; printf '%s\n' "$prompt_body"; \
-    if [[ -n "${owner_answers//[[:space:]]/}" ]]; then echo ""; echo "Owner answers (out-of-band):"; echo "${owner_answers}"; fi; })"
+    if [[ -n "${owner_answers//[[:space:]]/}" ]]; then echo ""; echo "Owner answers (out-of-band):"; printf '%s\n' "$owner_answers"; fi; })"
   printf '%s\n' "$payload" | _planveyor_with_role_env architect "$pybin" _planveyor_codex exec -c 'approval_policy="never"' --sandbox workspace-write "${codex_profile_args[@]}" resume "${sid}" -
   local rc=$?
 
@@ -5264,10 +5272,10 @@ planveyor_coder() {
   status_pre_value="$(_planveyor_extract_status_value "$status_pre" 2>/dev/null || true)"
   echo "Plan status (pre): ${status_pre}" >&2
 
-  owner_answers="$(_planveyor_consume_owner_answers_for coder "$plan_path")"
+  owner_answers="$(_planveyor_consume_owner_answers_for coder "$plan_path")" || { local answer_rc=$?; popd >/dev/null; return $answer_rc; }
   local payload=""
   payload="$({ echo "ROLE=Coder"; echo "PLAN_PATH=${plan_path}"; echo "PRE_STATUS_LINE=${status_pre}"; [[ -n "${pybin//[[:space:]]/}" ]] && echo "PYBIN=${pybin}"; printf '%s\n' "$prompt_body"; \
-    if [[ -n "${owner_answers//[[:space:]]/}" ]]; then echo ""; echo "Owner answers (out-of-band):"; echo "${owner_answers}"; fi; })"
+    if [[ -n "${owner_answers//[[:space:]]/}" ]]; then echo ""; echo "Owner answers (out-of-band):"; printf '%s\n' "$owner_answers"; fi; })"
   case "$runner" in
     codex)
       printf '%s\n' "$payload" | _planveyor_with_role_env coder "$pybin" _planveyor_codex exec -c 'approval_policy="never"' --sandbox workspace-write "${codex_profile_args[@]}" resume "${sid}" -
@@ -5356,10 +5364,10 @@ planveyor_coder_censor() {
   status_pre_value="$(_planveyor_extract_status_value "$status_pre" 2>/dev/null || true)"
   echo "Plan status (pre): ${status_pre}" >&2
 
-  owner_answers="$(_planveyor_peek_owner_answers_for coder "$plan_path")"
+  owner_answers="$(_planveyor_peek_owner_answers_for coder "$plan_path")" || { local answer_rc=$?; popd >/dev/null; return $answer_rc; }
   local payload=""
   payload="$({ echo "ROLE=Coder"; echo "PLAN_PATH=${plan_path}"; echo "PRE_STATUS_LINE=${status_pre}"; [[ -n "${pybin//[[:space:]]/}" ]] && echo "PYBIN=${pybin}"; printf '%s\n' "$prompt_body"; \
-    if [[ -n "${owner_answers//[[:space:]]/}" ]]; then echo ""; echo "Owner answers (out-of-band):"; echo "${owner_answers}"; fi; })"
+    if [[ -n "${owner_answers//[[:space:]]/}" ]]; then echo ""; echo "Owner answers (out-of-band):"; printf '%s\n' "$owner_answers"; fi; })"
   case "$runner" in
     codex)
       printf '%s\n' "$payload" | _planveyor_with_role_env coder "$pybin" _planveyor_codex exec -c 'approval_policy="never"' --sandbox workspace-write "${codex_profile_args[@]}" resume "${sid}" -
@@ -5454,9 +5462,9 @@ planveyor_planner() {
   status_pre_value="$(_planveyor_extract_status_value "$status_pre" 2>/dev/null || true)"
   echo "Plan status (pre): ${status_pre}" >&2
 
-  owner_answers="$(_planveyor_consume_owner_answers_for planner "$plan_path")"
+  owner_answers="$(_planveyor_consume_owner_answers_for planner "$plan_path")" || { local answer_rc=$?; popd >/dev/null; return $answer_rc; }
   payload="$({ echo "ROLE=Planner"; echo "PLAN_PATH=${plan_path}"; echo "PRE_STATUS_LINE=${status_pre}"; [[ -n "${pybin//[[:space:]]/}" ]] && echo "PYBIN=${pybin}"; printf '%s\n' "$prompt_body"; \
-    if [[ -n "${owner_answers//[[:space:]]/}" ]]; then echo ""; echo "Owner answers (out-of-band):"; echo "${owner_answers}"; fi; })"
+    if [[ -n "${owner_answers//[[:space:]]/}" ]]; then echo ""; echo "Owner answers (out-of-band):"; printf '%s\n' "$owner_answers"; fi; })"
   case "$runner" in
     codex)
       printf '%s\n' "$payload" | _planveyor_with_role_env planner "$pybin" _planveyor_codex exec -c 'approval_policy="never"' --sandbox workspace-write "${codex_profile_args[@]}" resume "${sid}" -
@@ -5554,9 +5562,9 @@ planveyor_planner_censor() {
   status_pre_value="$(_planveyor_extract_status_value "$status_pre" 2>/dev/null || true)"
   echo "Plan status (pre): ${status_pre}" >&2
 
-  owner_answers="$(_planveyor_peek_owner_answers_for planner "$plan_path")"
+  owner_answers="$(_planveyor_peek_owner_answers_for planner "$plan_path")" || { local answer_rc=$?; popd >/dev/null; return $answer_rc; }
   payload="$({ echo "ROLE=Planner"; echo "PLAN_PATH=${plan_path}"; echo "PRE_STATUS_LINE=${status_pre}"; [[ -n "${pybin//[[:space:]]/}" ]] && echo "PYBIN=${pybin}"; printf '%s\n' "$prompt_body"; \
-    if [[ -n "${owner_answers//[[:space:]]/}" ]]; then echo ""; echo "Owner answers (out-of-band):"; echo "${owner_answers}"; fi; })"
+    if [[ -n "${owner_answers//[[:space:]]/}" ]]; then echo ""; echo "Owner answers (out-of-band):"; printf '%s\n' "$owner_answers"; fi; })"
   case "$runner" in
     codex)
       printf '%s\n' "$payload" | _planveyor_with_role_env planner "$pybin" _planveyor_codex exec -c 'approval_policy="never"' --sandbox workspace-write "${codex_profile_args[@]}" resume "${sid}" -
@@ -5697,7 +5705,7 @@ _planveyor_reviewer_run_for_session_key() {
   echo "Plan status (pre): ${status_pre}" >&2
 
   run_receipt_started_at="$(_planveyor_now_utc_iso)"
-  owner_answers="$(_planveyor_consume_owner_answers_for reviewer "$plan_path")"
+  owner_answers="$(_planveyor_consume_owner_answers_for reviewer "$plan_path")" || { local answer_rc=$?; popd >/dev/null; return $answer_rc; }
   local profile=""
   local model=""
   case "$runner" in
@@ -5723,7 +5731,7 @@ _planveyor_reviewer_run_for_session_key() {
   local reviewer_observable_model_id="$(_planveyor_model_identity_value observable_model_id "${model_identity_args[@]}" 2>/dev/null || true)"
   local reviewer_model_id_state="$(_planveyor_model_identity_value model_id_state "${model_identity_args[@]}" 2>/dev/null || true)"
   payload="$({ echo "ROLE=Reviewer"; echo "PLAN_PATH=${plan_path}"; echo "PRE_STATUS_LINE=${status_pre}"; echo "REVIEWER_LANE=${lane_id}"; echo "REVIEWER_SESSION_KEY=${session_key}"; echo "REVIEWER_RUNNER=${runner}"; [[ -n "${profile//[[:space:]]/}" ]] && echo "REVIEWER_PROFILE=${profile}"; [[ -n "${model//[[:space:]]/}" ]] && echo "REVIEWER_MODEL=${model}"; [[ -n "${reviewer_runner_alias//[[:space:]]/}" ]] && echo "REVIEWER_RUNNER_ALIAS=${reviewer_runner_alias}"; [[ -n "${reviewer_configured_model_id//[[:space:]]/}" ]] && echo "REVIEWER_CONFIGURED_MODEL_ID=${reviewer_configured_model_id}"; [[ -n "${reviewer_observable_model_id//[[:space:]]/}" ]] && echo "REVIEWER_OBSERVABLE_MODEL_ID=${reviewer_observable_model_id}"; [[ -n "${reviewer_model_id_state//[[:space:]]/}" ]] && echo "REVIEWER_MODEL_ID_STATE=${reviewer_model_id_state}"; [[ -n "${pybin//[[:space:]]/}" ]] && echo "PYBIN=${pybin}"; printf '%s\n' "$prompt_body"; \
-    if [[ -n "${owner_answers//[[:space:]]/}" ]]; then echo ""; echo "Owner answers (out-of-band):"; echo "${owner_answers}"; fi; })"
+    if [[ -n "${owner_answers//[[:space:]]/}" ]]; then echo ""; echo "Owner answers (out-of-band):"; printf '%s\n' "$owner_answers"; fi; })"
   case "$runner" in
     codex)
       run_receipt_surface="codex_exec"
@@ -6209,7 +6217,12 @@ planveyor_manager_collab_tui() {
       status_pre="$(planveyor_status_line "$plan_path")" || { popd >/dev/null; return 1; }
     fi
     [[ -n "${status_pre//[[:space:]]/}" ]] && echo "Plan status (pre): ${status_pre}" >&2
-    payload="$({ echo "ROLE=Manager"; [[ -n "${plan_path//[[:space:]]/}" ]] && echo "PLAN_PATH=${plan_path}"; [[ -n "${status_pre//[[:space:]]/}" ]] && echo "PRE_STATUS_LINE=${status_pre}"; [[ -n "${pybin//[[:space:]]/}" ]] && echo "PYBIN=${pybin}"; printf '%s\n' "$prompt_body"; echo ""; echo "${manager_cmd}"; })"
+    local owner_answer_snapshot="" owner_answers=""
+    if [[ -n "$plan_path" ]]; then
+      owner_answer_snapshot="$(_planveyor_owner_answer_snapshot "$plan_path" manager)" || { local answer_rc=$?; popd >/dev/null; return $answer_rc; }
+      owner_answers="$(_planveyor_owner_answer_body "$owner_answer_snapshot")" || { local answer_rc=$?; popd >/dev/null; return $answer_rc; }
+    fi
+    payload="$({ echo "ROLE=Manager"; echo "OWNER_INTERACTION_MODE=tui"; [[ -n "${plan_path//[[:space:]]/}" ]] && echo "PLAN_PATH=${plan_path}"; [[ -n "${status_pre//[[:space:]]/}" ]] && echo "PRE_STATUS_LINE=${status_pre}"; [[ -n "${pybin//[[:space:]]/}" ]] && echo "PYBIN=${pybin}"; printf '%s\n' "$prompt_body"; echo ""; echo "${manager_cmd}"; if [[ -n "$owner_answer_snapshot" ]]; then echo "OWNER_ANSWER_SNAPSHOT=${owner_answer_snapshot}"; echo "Owner answers (verbatim):"; printf '%s\n' "$owner_answers"; fi; })"
   fi
   _planveyor_manager_prompt_body_still_current "$prompt_phase" "$prompt_body" || {
     local binding_rc=$?
@@ -6416,7 +6429,12 @@ planveyor_manager_collab_cmd() {
   if (( is_merge_cmd )); then
     payload="$(_planveyor_manager_merge_payload "$pybin" "$cmd_line" "$prompt_body")" || { popd >/dev/null; return 1; }
   else
-    payload="$({ echo "ROLE=Manager"; [[ -n "${plan_path//[[:space:]]/}" ]] && echo "PLAN_PATH=${plan_path}"; [[ -n "${continuation_cycle_id}" ]] && echo "FOLLOWUPS_CAPTURE_CYCLE_ID=${continuation_cycle_id}"; [[ -n "${status_pre//[[:space:]]/}" ]] && echo "PRE_STATUS_LINE=${status_pre}"; [[ -n "${pybin//[[:space:]]/}" ]] && echo "PYBIN=${pybin}"; printf '%s\n' "$prompt_body"; echo ""; echo "${cmd_line}"; })"
+    local owner_answer_snapshot="" owner_answers=""
+    if [[ -n "$plan_path" ]]; then
+      owner_answer_snapshot="$(_planveyor_owner_answer_snapshot "$plan_path" manager)" || { local answer_rc=$?; popd >/dev/null; return $answer_rc; }
+      owner_answers="$(_planveyor_owner_answer_body "$owner_answer_snapshot")" || { local answer_rc=$?; popd >/dev/null; return $answer_rc; }
+    fi
+    payload="$({ echo "ROLE=Manager"; echo "OWNER_INTERACTION_MODE=cmd"; [[ -n "${plan_path//[[:space:]]/}" ]] && echo "PLAN_PATH=${plan_path}"; [[ -n "${continuation_cycle_id}" ]] && echo "FOLLOWUPS_CAPTURE_CYCLE_ID=${continuation_cycle_id}"; [[ -n "${status_pre//[[:space:]]/}" ]] && echo "PRE_STATUS_LINE=${status_pre}"; [[ -n "${pybin//[[:space:]]/}" ]] && echo "PYBIN=${pybin}"; printf '%s\n' "$prompt_body"; echo ""; echo "${cmd_line}"; if [[ -n "$owner_answer_snapshot" ]]; then echo "OWNER_ANSWER_SNAPSHOT=${owner_answer_snapshot}"; echo "Owner answers (verbatim):"; printf '%s\n' "$owner_answers"; fi; })"
   fi
   _planveyor_manager_prompt_body_still_current "$prompt_phase" "$prompt_body" || {
     local binding_rc=$?

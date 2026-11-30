@@ -4,6 +4,8 @@
 
 A sibling is a separate Git repository of your project, created from Planveyor: the product code, the stack harness (`Makefile` and the build and check scripts), the plans, and the role rules. This chapter explains what in it belongs to the project, how `planveyor sibling init` creates the project, and how `planveyor sibling upgrade` brings a new Planveyor version into it. The order of the commands is described in the [stack sibling guide](../stack-sibling.md).
 
+On a consumption failure, `.planveyor.owner_answers.custody` and its private payload are retained, even when a public hard link was restored. This is one delivery: a busy or retained guard blocks another answer, delivery read, acknowledgement, clear, or addressing change. Preserve the diagnostic for an explicit operator decision; do not remove the directory or retry automatically. Successful acknowledgement removes only the verified private object after canonical application.
+
 ## Which scenario you need
 
 Choose a row by where the change should appear: in your project or in Planveyor.
@@ -109,11 +111,11 @@ Usually the `planveyor sibling` commands find the project from the current direc
 2. **Upgrade candidate.** The command copies the project into the directory `.<name>-upgrade-<first 12 characters of the new commit>` next to it and runs Copier in the copy. Then it compares the local sections with the original ones byte for byte, looks for traces of a conflict (`<<<<<<<` markers, `.rej` files, unresolved conflicts in the Git index), and checks the contract of the candidate: whether all files are in place and whether the new version is recorded. Any problem stops the upgrade, and the original project stays as it was.
 3. **Upgrade plan.** If everything is clean, the command creates in the candidate an adaptation plan for the upgrade (below, the upgrade plan) with the `Architect initial draft` status and checks it with the linter; if the plan fails the linter, the original project does not change either. The plan name is made of the date, the time, and the short hashes of both versions: `docs/plans/YYMMDD_HHMM_contract_upgrade_<old>_<new>.md`. In `## Scope`, the command writes both engine versions, the notices, and, as a list of paths, the changed contract and engine files (from `scripts`, `bin`, and `Makefile`). The roles find out for themselves what has changed in substance, from the notices and the diff.
 4. **Backup and directory swap.** Only now is the original directory renamed to the backup `.<name>-before-<first 12 characters of the new commit>`, and the candidate takes its place. If the second rename fails, the command restores the original directory.
-5. **Plan selection.** The command makes the upgrade plan current, prints the backup path and the message `Контракт обновлён; адаптация ещё открыта.` (the contract is updated; the adaptation is still open), and names `planveyor sibling architect` as the next step.
+5. **Plan selection.** The command makes the upgrade plan current, prints the backup path and the message `Контракт обновлён; адаптация ещё открыта.` (the contract is updated; the adaptation is still open), and names `planveyor sibling run` as the next step.
 
 ![How the upgrade goes: checks, the candidate, the upgrade plan before the directory swap, then the work of the roles and docs closeout](assets/sibling-lifecycle-2.svg)
 
-The plan is created on every successful upgrade. After a regular upgrade, the files changed by Copier and the new plan lie in the project uncommitted. Then the upgrade plan goes through the same cycle as any task: `architect`, `run`, `close`, `close --commit`, and the docs closeout.
+The plan is created on every successful upgrade. After a regular upgrade, the files changed by Copier and the new plan lie in the project uncommitted. Then the upgrade plan goes through the same cycle as any task: `run`, `answer`, `run`, `close`, `close --commit`, and the docs closeout.
 
 ### How it went in the SQL project
 
@@ -163,7 +165,7 @@ The engine runs from the external Planveyor checkout, and you need to keep track
 
 ## What Owner does
 
-1. Creates the project and runs the stack adaptation plan: `planveyor sibling init ~/my-stack`, the `$planveyor-plan-draft` skill, then `plan` to check the selected plan (select the created plan by its path if needed), followed, in TUI mode, by the answers to the open questions, the approval step, and the Manager window `planveyor sibling tui`, or, in manual console mode, by `architect`, `answer`, `run`, `close`, `close --commit` ([Adaptation to your stack](../stack-sibling.md#adaptation-to-your-stack)).
+1. Creates the project and runs the stack adaptation plan: `planveyor sibling init ~/my-stack`, the `$planveyor-plan-draft` skill, then `plan` to check the selected plan (select the created plan by its path if needed), followed, in TUI mode, by the approval step and the Manager window for questions and answers `planveyor sibling tui`, or, in manual console mode, by `run`, `answer QID`, `run`, `close`, `close --commit` ([Adaptation to your stack](../stack-sibling.md#adaptation-to-your-stack)).
 2. For a new version, updates the Planveyor checkout, finishes the current plan, leaves the project, and runs the upgrade ([Get a new Planveyor version](../stack-sibling.md#get-a-new-planveyor-version)).
 3. Opens the project again and runs the upgrade plan with the same cycle.
 4. If the upgrade stopped with a candidate, resolves it in the candidate directory, commits the result, and runs `--accept-candidate`.

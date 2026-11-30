@@ -5,9 +5,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts import plan_status_oracle as PLAN_STATUS_ORACLE
-
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts import plan_status_oracle as PLAN_STATUS_ORACLE
 CUSTOM_PROMPT = ROOT / "docs" / "tools" / "prompts" / "manager_custom_pipeline.md"
 COLLAB_PROMPT = ROOT / "docs" / "tools" / "prompts" / "manager_collab_pipeline.md"
 ROUTER_PROMPT = ROOT / "docs" / "tools" / "prompts" / "manager_router.md"
@@ -2548,6 +2550,21 @@ class ManagerCustomPipelinePromptContractTest(unittest.TestCase):
     def test_collab_manager_names_oracle_owner_qna_fields(self) -> None:
         text = COLLAB_PROMPT.read_text(encoding="utf-8")
 
+        for marker in (".planveyor.owner_answers.custody", "successful no-clobber restore-link", "Missing object без completed-operation proof"):
+            self.assertIn(marker, text)
+        admission = text.index("2-F59) До любого bootstrap")
+        bootstrap = text.index("3) Ensure role threads exist")
+        self.assertLess(admission, bootstrap)
+        for marker in ("список строго `[architect]`", "OWNER_INTERACTION_MODE=cmd|tui",
+                       "sibling --internal owner-read", "sibling --internal owner-ack",
+                       "до CENSOR/обычной routing", "fresh `clean`", "Owner answers (verbatim)",
+                       "Reserved `owner_confirmation.question_ref`/digest"):
+            self.assertIn(marker, text)
+        runtime = (ROOT / "scripts/planveyor/role_runtime.zsh").read_text()
+        for function in ("planveyor_manager_collab_cmd", "planveyor_manager_collab_tui"):
+            body = runtime.split(function + "() {", 1)[1].split("\n}\n", 1)[0]
+            self.assertIn('_planveyor_owner_answer_snapshot "$plan_path"', body)
+            self.assertIn("OWNER_ANSWER_SNAPSHOT=", body)
         self.assertIn("owner_qna_readback_state", text)
         self.assertIn("open_owner_questions[]", text)
         self.assertIn("owner_qna_issues[]", text)

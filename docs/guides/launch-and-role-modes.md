@@ -6,7 +6,11 @@ Planveyor runs from its physical root through the child-only facade. The facade 
 
 Before the first public command, check for an available `git`, a physical Planveyor Git checkout, and a `HEAD` that resolves to a commit. The facade runs this preflight before it parses `--project` and before `planveyor_entry_doctor`; doctor cannot restore or bypass a Git environment that failed this check.
 
+On a consumption failure, `.planveyor.owner_answers.custody` and its private payload are retained, even when a public hard link was restored. This is one delivery: a busy or retained guard blocks another answer, delivery read, acknowledgement, clear, or addressing change. Preserve the diagnostic for an explicit operator decision; do not remove the directory or retry automatically. Successful acknowledgement removes only the verified private object after canonical application.
+
 ## Project selection
+
+Manager starts the selected initial draft itself. With open Owner Q&A it bootstraps and calls only Architect; the other roles and CENSOR wait for fresh canonical clean readback. In console mode, answer each question with `sibling answer QID` and repeat `sibling run`. In TUI mode, answer in the same window. Bound pending input survives client failure and is removed only after its canonical application is verified. The separate `sibling architect` remains compatible. This does not change session guards or the commit policies described below.
 
 Without `--project`, a command works on Planveyor itself. For a consumer repository, pass the absolute canonical path **before** the public command:
 
@@ -171,7 +175,7 @@ planveyor_reviewer_code_contracts_init
 
 ## Codex setup
 
-Both supported sibling modes use Codex CLI: TUI mode (`planveyor sibling tui`, which calls `planveyor_manager_collab_tui`) and manual console mode (`planveyor sibling architect` and `planveyor sibling run`). In TUI mode and in `run`, Manager starts five native Codex subagents. Planveyor starts Codex with the home from `PLANVEYOR_CODEX_HOME`, or with `~/.codex` when the variable is not set, and takes the settings from `config.toml` in that directory. In a trusted project, Codex also applies the project `.codex/` directory; see [Project `.codex/` directory](#project-codex-directory). Planveyor itself does not create or change these files: you configure everything described below.
+Both supported sibling modes use Codex CLI: TUI mode (`planveyor sibling tui`, which calls `planveyor_manager_collab_tui`) and manual console mode (`planveyor sibling architect` and `planveyor sibling run`). In TUI mode and in `run`, Manager starts the needed native Codex subagents; open Owner Q&A permits only Architect until canonical clean readback. Planveyor starts Codex with the home from `PLANVEYOR_CODEX_HOME`, or with `~/.codex` when the variable is not set, and takes the settings from `config.toml` in that directory. In a trusted project, Codex also applies the project `.codex/` directory; see [Project `.codex/` directory](#project-codex-directory). Planveyor itself does not create or change these files: you configure everything described below.
 
 Single-role launches and the custom pipeline keep the existing runner choice: Planner and both Reviewer lanes allow `claude`; Architect, Coder, and Manager allow `codex`. The choice is set with `planveyor_runner_set <role> <runner>`; both Reviewer lanes use the choice of the `reviewer` role. Claude needs the installed CLI and its usual external authentication; `PLANVEYOR_CLAUDE_COMMAND`, `PLANVEYOR_CLAUDE_MODEL`, and `PLANVEYOR_CLAUDE_EFFORT` set the command, the model, and the effort. This choice does not change the Codex subagents of collab and does not add a Claude transport to `sibling run`.
 

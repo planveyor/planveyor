@@ -6,6 +6,8 @@ A sibling is a separate Git repository for your code, plans, and stack rules. Th
 
 The main commands are `planveyor sibling …`. They find the project from the current directory, take the selected plan, and check the engine version in effect. You choose the task, answer the questions of the roles, and approve the commits. A plan can be run in one of two modes: in the Manager window, TUI mode, which is the main path, or with separate commands, manual console mode; see [Two ways to work on a plan](#two-ways-to-work-on-a-plan).
 
+On a consumption failure, `.planveyor.owner_answers.custody` and its private payload are retained, even when a public hard link was restored. This is one delivery: a busy or retained guard blocks another answer, delivery read, acknowledgement, clear, or addressing change. Preserve the diagnostic for an explicit operator decision; do not remove the directory or retry automatically. Successful acknowledgement removes only the verified private object after canonical application.
+
 ## One-time setup: environment and project creation
 
 The first version supports macOS. You need Git, zsh, rg, and a prepared environment with Python 3.12, Copier 9.18.2, and PyYAML as pinned in `requirements-dev.lock`. Python 3.12 must come first in `PATH`, in a login shell too: roles run their commands there, and the stack harness may call a bare `python3`. The temporary directory `TMPDIR` must exist and lie outside any Git repository. The [Supported environment](launch-and-role-modes.md#supported-environment) section of the launch guide shows how to check this.
@@ -110,12 +112,12 @@ planveyor sibling plan "docs/plans/<plan>.md"
 
 The command does not pick a task by the latest file date.
 
-In TUI mode, open the Manager window as described in [Run the plan in TUI mode](#run-the-plan-in-tui-mode) once `planveyor sibling plan` lists no open questions: while the plan has open Owner questions, `planveyor sibling tui` refuses. Answer such questions first with the commands below: `answer`, then the printed `architect`. In the window, Manager continues the discussion with Architect and asks new questions there. The commands below are manual console mode. They also fit if you want to agree on the plan with Architect first and then run it in TUI mode.
+Open the Manager window from the selected initial draft as described in [Run the plan in TUI mode](#run-the-plan-in-tui-mode). Architect asks questions there and you answer in the same window. Open Owner questions permit only Architect; malformed Q&A, an incompatible mode, or a foreign session still refuse. In manual console mode, start Manager with the command below. `planveyor sibling architect` remains a compatible separate entry for an existing discussion.
 
-Start the discussion with Architect:
+Start Manager from the selected draft:
 
 ```sh
-planveyor sibling architect
+planveyor sibling run
 ```
 
 The command prints the answer of Architect and, at the end, the plan, the status, and the line `Следующий шаг: …` (next step). The last such line is the one in effect. The output also has lines like these:
@@ -139,13 +141,13 @@ With several questions, the command shows their ids. For example, the answer to 
 planveyor sibling answer Q2
 ```
 
-Type the answer as plain text; the command formats the log entry and the time itself. Empty input and cancellation do not confirm the suggested option. After it saves the answer, the command prints `Ответ сохранён. Следующий шаг: planveyor sibling architect` (answer saved; next step) or the same line with `run`. Run the printed step. While the plan is in the `Architect initial draft` status, the answer waits for the next Architect turn, and a second `answer` before that turn is refused with `Уже есть ожидающий Owner payload. Завершите соответствующий ход роли; существующие ответы сохранены.` (a pending Owner payload already exists; finish the matching role turn; the existing answers are kept). So in this status, answer several questions one at a time and run the printed step, `planveyor sibling architect`, after each answer. Default answers to common questions are in the [Common Architect questions](#common-architect-questions) section.
+Type your actual answer as plain text. Empty input and cancellation do not confirm an option. For an initial draft, a reserved authority question, or a summary without a QID, `answer` saves bound delivery text; Architect writes the canonical answer during the next `planveyor sibling run`. Answer multiple questions one at a time, running Manager after each answer. A second pending answer is refused without overwriting the first. A client failure or an unconfirmed canonical result preserves it for retry; only verified application permits removal of the same pending object. Ordinary later questions retain their direct log entry. See [Common Architect questions](#common-architect-questions).
 
 Repeat the discussion until Architect has agreed on the needed decisions. Extra role permissions and acceptance conditions need your explicit decision. When no choices are left for Owner, Architect moves the plan to the `Architect draft` status itself, and `planveyor sibling run` becomes the next step. Architect does not ask for a confirmation at this point: the pipeline is designed to work without a person. The commands print the next step of manual console mode; in TUI mode, open the Manager window with `planveyor sibling tui` instead of `run`.
 
 ### The task understanding section
 
-The plan always has the `## Как я понял задачу` section (how I understood the task). Read it after `planveyor sibling architect` and before `run`, and compare it with your assignment and the stack brief. You can print the section like this:
+The plan always has the `## Как я понял задачу` section (how I understood the task). Read it after the Architect turn in Manager and before downstream work, and compare it with your assignment and the stack brief. You can print the section like this:
 
 ```sh
 awk '/^## Как я понял задачу/{p=1; print; next} p && /^## /{exit} p' "docs/plans/<plan>.md"
@@ -239,7 +241,7 @@ planveyor sibling tui
 
 The first two are low-level engine commands. Without `--project`, they work on the engine itself, so the sibling is named explicitly. `planveyor_manager_init` creates the session without command approval requests, so they are switched on in the second step: `planveyor_manager_resume` opens an empty window of the same session; type `/permissions` in it, choose "Ask for approval", and exit. Keep this order for every new Manager session.
 
-`planveyor sibling tui` takes no flags: the command answers any argument with a refusal. It opens the Manager window for the plan selected with `planveyor sibling plan`; the plan must allow collab mode, and it must have no open Owner questions. If the session was created for another project or from another Planveyor checkout, the command refuses and does not replace the session. After the window closes, the command prints no next step; `planveyor sibling plan` shows the state. The `Следующий шаг: …` (next step) line of `plan`, `answer`, `close`, and `ready` names the commands of manual console mode and never `tui`: in TUI mode, open the window with `planveyor sibling tui` instead of `run`.
+`planveyor sibling tui` takes no flags: the command answers any argument with a refusal. It opens the Manager window for the plan selected with `planveyor sibling plan`; the plan must allow collab mode. Open Owner questions are allowed at `Architect initial draft`, where Manager discusses them with Architect in this window; later statuses require closed Owner questions. If the session was created for another project or from another Planveyor checkout, the command refuses and does not replace the session. After the window closes, the command prints no next step; `planveyor sibling plan` shows the state. The `Следующий шаг: …` (next step) line of `plan`, `answer`, `close`, and `ready` names the commands of manual console mode and never `tui`: in TUI mode, open the window with `planveyor sibling tui` instead of `run`.
 
 Before opening the window, the command checks the Manager session. If the receipt matches, `tui` takes the session as it is, also one that `run` or an earlier `tui` created without command approval requests. If there is no session, or its receipt no longer matches HEAD, the index, or the engine of the same Planveyor checkout, the command runs `planveyor_manager_init` itself and opens the window at once; the output of `planveyor_manager_init` then appears in the terminal before the window. Such a session has no command approval requests, and Manager starts the work without a pause. So before the first window of a plan and in a new clone, create the session with the first two commands; do not change files or the index between the three commands; and if you open the window again after a commit or an upgrade, run all three again. If `tui` created the session itself after all, wait until the current turn ends, exit the window, and start again with the first two commands.
 
@@ -345,7 +347,7 @@ The skill checks whether an open deferred task covers the same topic and links i
 
 The skill may leave the pointer on the earlier plan. Check the selection with `planveyor sibling plan` and, if needed, select the new plan by the path from the skill's answer, as in the [adaptation](#adaptation-to-your-stack).
 
-Repeat the cycle. In TUI mode: answers to the open Owner questions of the new plan, if any, with `answer` and the printed `architect`; then a new Manager session, the approval step, and its window, `planveyor sibling tui`, for the whole plan, until the end of the docs closeout, then `ready`. In manual console mode: `architect`; for each question, `answer` and the step it prints, usually `architect` again; then `run` → `close` → a separate `close --commit`; for the documents, `run` → `close` → a separate `close --commit` when an obligation is shown; finally `ready`. Before the next task, finish the docs closeout of the current one. This sequence describes the expected steps, not a completed pass.
+Repeat the cycle. In TUI mode, prepare the session and command approvals, then open `planveyor sibling tui` from the initial draft and answer questions in that window through the docs closeout. In manual console mode, use `run`; for each question use `answer QID` then `run`; after acceptance use `close` and a separately authorized `close --commit`. Complete any required docs closeout before the next task. This describes expected steps, not a completed pass.
 
 For a large task, the usual [analysis](../playbooks/analysis_wave.md) (in Russian) and [decomposition](../playbooks/decomposition_wave.md) (in Russian) routes remain. Ask the plan skill to choose the matching plan type with Architect. Separate low-level entry points and the queue are described in [Launch and role modes](launch-and-role-modes.md); `sibling run` works with the selected plan and does not create a queue itself.
 
@@ -389,7 +391,7 @@ From an outside directory, select your project:
 planveyor --project ~/my-stack sibling upgrade
 ```
 
-On a successful upgrade, the command gets the new version itself, checks that the local rules are preserved, and prints the paths of the backup and of the upgrade plan. The notices go into this plan, but the command does not print them separately. It creates the upgrade plan and selects it. Open the sibling again and run this plan like any other: in TUI mode, or through the `architect` → `run` → `close` cycle of manual console mode. A message about the updated contract does not yet mean an accepted adaptation.
+On a successful upgrade, the command gets the new version itself, checks that the local rules are preserved, and prints the paths of the backup and of the upgrade plan. The notices go into this plan, but the command does not print them separately. It creates the upgrade plan and selects it. Open the sibling again and run this plan like any other: in TUI mode, or through the `run` → `answer` → `run` → `close` cycle of manual console mode. A message about the updated contract does not yet mean an accepted adaptation.
 
 The `sibling upgrade` output calls this same plan “план адаптации” or “adaptation plan”. This guide calls it an “upgrade plan” to distinguish it from the first stack adaptation plan of a new sibling.
 
@@ -453,14 +455,14 @@ You choose the license for your own code. Keep the Planveyor texts separate from
 | The project or the plan is not selected | Open the right sibling and select the created plan with `planveyor sibling plan` and its path; with several tasks, you choose. |
 | Code 3 or a write denial in the agent chat | Read the message: code 3 alone does not prove an access denial. You grant access beyond the sandbox for a specific operation. |
 | An Owner question is open | `planveyor sibling answer`, then the next step that this command prints. |
-| `Уже есть ожидающий Owner payload…` after `answer` | The previous answer has not reached the role yet. Run the step printed then, usually `planveyor sibling architect`, and then answer the next question. |
+| `Уже есть ожидающий Owner payload…` after `answer` | The previous answer has not reached the role yet. Run the step printed then, `planveyor sibling run`, and then answer the next question. |
 | `Открытых Owner вопросов нет.` after `answer` | There is no question for you. In `Architect draft`, the `## Как я понял задачу` section has no standard fix; see [the section about it](#the-task-understanding-section). |
 | Manager reached its step limit | In manual console mode, repeat `planveyor sibling run`. In TUI mode, after this explicit stop, tell Manager in the same window to continue. |
 | `planveyor_manager_collab_tui`, started directly, refuses with `receipt_authority_mismatch` | HEAD, the index, or the engine changed after `planveyor_manager_init`, for example after a commit, an upgrade, or a start from another Planveyor checkout. Run the first two commands of [Run the plan in TUI mode](#run-the-plan-in-tui-mode) again, then open the window with `planveyor sibling tui`. |
 | The Manager window was closed after the implementation commit, before the end of the docs closeout | Stop and preserve the output, plan state, and docs-closeout evidence. Do not start a new `sibling tui` or `run` automatically: a new invocation does not restore the previous roles or a spent correction attempt. Owner chooses the next step from the actual closeout state. If only the documentation commit remains, first preview it with `sibling close`; use `close --commit` only after explicit Owner authorization. |
 | Architect asks in the window for permission to write to `.git` | Look at the set, for example with `planveyor sibling close` in another terminal, and approve this call in the window with the one-time "Yes, proceed". |
 | `tui` exits with code 3 and prints `planveyor sibling:` with the Oracle JSON, where `"manager_mode_admitted": false` | The `plan_meta.required_manager_mode` field of the plan is missing, invalid, or requires another Manager mode; `manager_mode_reason` names the case. `tui` and `run` work only in collab mode: the field must be `either` or `manager-collab`, as in the plan template. Fix the field in the plan, then repeat `tui`. |
-| `Сначала завершите canonical Owner Q&A текущего plan.` after `tui` | The plan has open Owner questions; `planveyor sibling plan` shows them. Answer each with `planveyor sibling answer`. If it prints `planveyor sibling architect`, run it; if it prints `planveyor sibling run`, do not run it in TUI mode. When `plan` shows no open questions, run `tui` again. |
+| Owner Q&A refusal after `tui` | A valid initial draft can discuss open questions through Architect in the same window. Other statuses, malformed Q&A, and incompatible context still refuse; inspect `sibling plan` and the exact diagnostic. |
 | `Receipt принадлежит другому project/runtime; сессия не заменена.` after `tui`, `run`, or `architect` | The session was created for another project, for example before the sibling directory was moved or copied, or from another Planveyor checkout; the command does not replace it. Check which checkout the commands come from; see [Return to work in an existing sibling](#return-to-work-in-an-existing-sibling). To work from the current one, create the session yourself: for `tui`, the first two commands of [Run the plan in TUI mode](#run-the-plan-in-tui-mode), then `tui`; for `run`, `planveyor --project "$PWD" planveyor_manager_init`; for `architect`, `planveyor --project "$PWD" planveyor_arch_init`. |
 | Review returns the work on the same topic again and again | Stop `run` by the steps in [Stop `run` and continue the same plan](#stop-run-and-continue-the-same-plan); Owner decides whether to continue. |
 | The review or the evidence is stale | Return to the named role; an old green result does not confirm new changes. |

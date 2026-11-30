@@ -1,0 +1,24 @@
+{
+  "summary": "Manager ведёт initial draft и привязанные ответы Owner через Architect.",
+  "contract_changes": [
+    "При открытом корректном Owner Q&A Manager подготавливает и вызывает только Architect; остальные роли и CENSOR ждут канонического clean readback.",
+    "Один pending ответ связывается с проектом, планом и вопросом или резюме; его удаление требует канонического применения и проверки того же объекта.",
+    "Зарезервированный owner_confirmation.question_ref подтверждает только Architect.",
+    "C1: все writers/readers/destructive consumers соблюдают общий custody guard; успешный acknowledgement удаляет только проверенный private payload после канонического применения."
+  ],
+  "engine_changes": [
+    "sibling plan и upgrade направляют начальный черновик в sibling run; подготовленный sibling tui обсуждает вопросы в том же окне.",
+    "Клиентский сбой, чужой контекст, устаревшая или непроверяемая legacy привязка сохраняют pending и дают отказ.",
+    "При mismatch/error payload и custody guard сохраняются даже после successful restore-link; busy/orphan блокирует автоматические retry/clear/promotion, отсутствующий captured объект не считается успехом."
+  ],
+  "sibling_actions": [
+    "Принять штатный Copier upgrade и проверить созданный план адаптации; обновить локальные инструкции только в рамках этого плана.",
+    "В консоли использовать run, answer QID, run; в TUI отвечать в окне Manager. Отдельный architect остаётся совместимым.",
+    "При retained custody сохранить данные и диагностику для отдельного явного операторского разбора; не очищать guard автоматически."
+  ],
+  "checks": [
+    "Проверить два последовательных Owner вопроса и каноническое применение каждого ответа.",
+    "Сохранить human_explicit в консоли, native_existing в TUI, preview close и штатные project/runtime/session guards.",
+    "Проверить final-observer/claim/restore replacement witnesses и сохранность public/private identity/raw bytes при отказах."
+  ]
+}

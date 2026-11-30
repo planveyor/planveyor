@@ -1,0 +1,37 @@
+Actual TUI: тот же Manager SID/project/plan, candidate E; private IDs=<REDACTED>.
+Primary source: .tmp/f59-proof/raw/tui-all.tool-calls.json, tui-all.subagent-activities.json, tui-business.tool-results.json и tui-architect.tool-calls.json.
+Actual root header: OWNER_INTERACTION_MODE=tui; COMMIT_POLICY=native_existing.
+Actual business session settings: approval_policy=on-request; approvals_reviewer=user.
+Manager init rc=0; прежний preparation resume после Owner trust и /permissions завершён rc=0; actual sibling tui rc=0.
+Сохранены прежние visible console и persistent journal; новая цепочка/reseed/повтор завершённых ответов отсутствуют.
+
+Actual collab activity (UTC; псевдонимы):
+2026-11-30T13:23:46.037Z started BootstrapSupport-T
+2026-11-30T13:24:14.303Z interacted BootstrapSupport-T
+2026-11-30T13:25:24.007Z completed BootstrapSupport-T
+2026-11-30T19:30:11.647Z started Architect-T
+2026-11-30T19:32:48.719Z completed Architect-T
+2026-11-30T19:34:00.752Z interacted Architect-T
+2026-11-30T19:34:47.189Z completed Architect-T
+2026-11-30T19:39:15.885Z interacted Architect-T
+2026-11-30T19:41:52.632Z completed Architect-T
+2026-11-30T19:46:05.316Z interacted Architect-T
+2026-11-30T19:48:05.990Z completed Architect-T
+
+BootstrapSupport-T завершил read-only preparation до actual TUI business header; canonical роли в этом preparation не создавались.
+Architect-T: 1 successful fresh spawn/bootstrap, 3 persistent semantic followups (initial discussion, Q101, Q102), один и тот же actual thread.
+Planner/Coder/Reviewer risk/Reviewer contracts: canonical bootstrap=0, semantic target calls=0 во всех open-Q&A business windows.
+CENSOR dispatch/receipt helpers=0; Architect tool commands CENSOR=0.
+Наблюдаемый read-only context: Manager прочитал architect_censor.md один раз в Q102 window (2026-11-30T19:44:08.243Z). Это не скрыто: root trace содержит read; последующий semantic turn Architect читает architect_draft_discussion.md, выполняет Q102/draft и не запускает CENSOR. Нулевой prompt-read count для TUI не заявляется.
+
+Фактические inputs в том же TUI:
+Q101 selector и body: Q101: F59 fixture answer one
+Q102 body при единственном открытом Q102: F59 fixture answer two
+Manager использовал public sibling answer Q101/Q102 со stdin; фактический body целиком сохранён, без нормализации селектора в Q101.
+Оба owner-ack прошли после canonical readback; current pending/custody отсутствуют.
+
+Measurement/stop: terminal Architect завершился 2026-11-30T19:48:05.990Z; первый сохранённый canonical Architect draft snapshot 2026-11-30T22:48:36.548256+03:00.
+После успешного ack и after-ack snapshot выполнены Escape и /exit в том же окне; root turn interrupted, Architect idle/completed, client facade rc=0.
+Далее exit завершил script recorder. Post-stop plan byte-equal first snapshot, HEAD/index/product files без изменений.
+
+Message bodies в native storage зашифрованы. Literal child-message control headers не реконструировались; наблюдаемые actual target/type/thread/time и child commands доступны. Hidden reasoning не извлекалось в raw/public proof.

@@ -1,0 +1,25 @@
+Текущие документы и artifact checks
+
+Current source implementation: 18 targets + 2 critical producers byte/mode-equal clean candidate E. Source HEAD/index и frozen управляющий runtime неизменны. После I1 продолжения code/tests/runtime не менялись, поэтому completed targeted/CMD commands повторно не запускались.
+
+Retained current checks на тех же source bytes:
+- strict i18n после языковых правок и stamp трёх пар: rc=0.
+- Source/Copier Manager prompt и skill byte parity: rc=0.
+- zsh syntax двух runtime files: rc=0.
+- Final lifecycle docs suite: 27/27, rc=0.
+- Exact declared five-key notice validator: rc=0.
+- Registration-only discovery: 3552 tests, rc=0; новых IDs нет.
+
+Fresh continuation post-write checks после current восьми assets:
+- Frozen external exact plan_lint.py: rc=0.
+- Current oracle: rc=0; In progress, manager-collab admitted, clean Owner Q&A, guard=false, frozen_confirmed и valid MAD/ref.
+- Inventory-only scope-check: rc=0, scope_ok=true, errors=[]; review planned и остаётся Reviewer-owned. Scope не заменяет runtime/review acceptance.
+- Scoped basic hygiene plan/code draft/asset directory: rc=0.
+- Eight-asset JSON/hash/privacy и source/candidate SHA/mode parity: rc=0; 8 файлов, 7 manifest asset hashes, 20 source/critical hashes.
+- git diff --check: rc=0; source stage пуст, candidate clean, frozen runtime clean.
+
+I1 закрыт Owner-controlled trust, подтверждённым readback. Actual permissions on-request/user, preparation exit rc0, единственный sibling tui завершил canonical Architect draft/ack. Escape и /exit выполнены после captured terminal snapshot и successful ack; facade rc0, recorder закрыт. Current TUI proof не подменён фразой Owner или transport fixture.
+
+Исторические diagnostics сохранены: initial notice import без scripts path дал ModuleNotFoundError, exact declared command затем прошёл; native combined rc1 из-за fixture child-root environment закрыт affected selector rerun rc0 при сохранённых unchanged-method/product-source lineage. Эти исходные результаты не переписаны в зелёный общий запуск. Незавершённый I1 snapshot прежнего primary turn исторический; current blocker отсутствует.
+
+Эти primary checks не заменяют отдельные CENSOR/Reviewer/Architect gates. Результат отдельного CENSOR хранится только в canonical Evidence плана; actual final artifact lint/privacy/hash и plan hygiene проверяются после его записи.
